@@ -1,0 +1,5 @@
+import {label} from '../client';
+type Score={id:string,provider:string|null,status:string,score:number|null,reason:string,error_code:string|null,duration_ms:number|null,judge_config:{version?:string,model?:string,threshold?:number,criterion?:string}|null};
+export function ScoreList({scores}:{scores:Score[]}){return <section aria-label="评分明细"><h3>评分明细</h3>{!scores.length&&<p className="muted">本轮尚无评分，可选择指标后补充评分。</p>}{scores.map(s=><article key={s.id}>
+<strong>{s.provider==='deepeval'?'AI 裁判 · DeepEval GEval':'规则评分'}</strong> <span className="badge">{label(s.status)}</span><p>{s.score==null?'无分数':`分数 ${s.score} / 1`}{s.judge_config?.threshold!=null&&` · 阈值 ${s.judge_config.threshold}`}</p><p>{s.reason}</p>{s.error_code&&<small>{s.error_code}</small>}
+<details><summary>裁判配置与耗时</summary><p>标准：{s.judge_config?.criterion??'未记录'}</p><p>版本：{s.judge_config?.version??'未知'}{s.provider==='deepeval'&&` · 模型：${s.judge_config?.model??'未配置'}`}</p><p>{s.provider==='deepeval'?'桥接进程总耗时（非纯推理）':'评分耗时'}：{s.duration_ms==null?'未记录':`${s.duration_ms} ms`}</p></details></article>)}</section>}

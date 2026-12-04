@@ -1,0 +1,17 @@
+.venv/
+artifacts/
+logs/
+node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.sqlite*
+*.db*
+*.server.lock
+.env*
+!.env.example
+*.pem
+*.key
+*.zip
