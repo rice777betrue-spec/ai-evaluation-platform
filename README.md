@@ -4,7 +4,7 @@
 
 <p align="center">面向大语言模型、AI Agent 与 AI 应用的一体化评测平台，提供混合评测、全链路追踪、实验对比、Prompt 管理与失败回归能力，让 AI 应用的质量可衡量、问题可追踪、迭代可验证。</p>
 
-<p align="center"><img src="docs/assets/badge-version.svg" alt="Version: v0.9.0"> <img src="docs/assets/badge-python.svg" alt="Python: 3.13"> <img src="docs/assets/badge-backend.svg" alt="FastAPI: Backend"> <img src="docs/assets/badge-frontend.svg" alt="React: Frontend"> <img src="docs/assets/badge-deepeval.svg" alt="DeepEval: 4.3.7"></p>
+<p align="center"><a href="https://github.com/rice777betrue-spec/ai-evaluation-platform/releases/tag/v0.9.0"><img src="docs/assets/version.svg" alt="Version: v0.9.0"></a> <a href="#技术栈与工程目录"><img src="docs/assets/stack.svg" alt="Stack: FastAPI + React"></a> <a href="docs/ACCEPTANCE.md"><img src="docs/assets/tests.svg" alt="Tests: 78 passed + 3 subtests"></a></p>
 
 <p align="center"><a href="README.md">中文文档</a> · <a href="README_EN.md">English</a> · <a href="#quick-start">快速入门</a> · <a href="docs/openapi.json">API 文档</a></p>
 
@@ -21,8 +21,6 @@
 一次回复变差，究竟是模型输出改变、Prompt 调整，还是裁判缺少证据？从报告回到原始回复、评分理由和调用链，再把已经确认的问题加进下一版回归集。这是从调试到验证的同一条工作流。
 
 **验收边界：** 当前版本在本机模拟环境完成工程验收，含 200 个合成用例、共 209 轮的批量验证。这是执行量级，不是吞吐基准或模型准确率。未验收真实产品接入、真实裁判质量校准或生产部署。
-
-[![Local acceptance: 78 tests + 3 subtests passed](docs/assets/tests.svg)](docs/ACCEPTANCE.md)
 
 <a id="features"></a>
 

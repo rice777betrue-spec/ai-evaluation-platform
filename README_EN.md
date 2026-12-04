@@ -4,7 +4,7 @@
 
 <p align="center">Evaluate LLMs, agents, and AI applications with rules and model judges. Trace each response, compare experiments and prompt versions, and turn failures into regression tests.</p>
 
-<p align="center"><img src="docs/assets/badge-version.svg" alt="Version: v0.9.0"> <img src="docs/assets/badge-python.svg" alt="Python: 3.13"> <img src="docs/assets/badge-backend.svg" alt="FastAPI: Backend"> <img src="docs/assets/badge-frontend.svg" alt="React: Frontend"> <img src="docs/assets/badge-deepeval.svg" alt="DeepEval: 4.3.7"></p>
+<p align="center"><a href="https://github.com/rice777betrue-spec/ai-evaluation-platform/releases/tag/v0.9.0"><img src="docs/assets/version.svg" alt="Version: v0.9.0"></a> <a href="#stack-and-repository"><img src="docs/assets/stack.svg" alt="Stack: FastAPI + React"></a> <a href="docs/ACCEPTANCE.md"><img src="docs/assets/tests.svg" alt="Tests: 78 passed + 3 subtests"></a></p>
 
 <p align="center"><a href="README.md">中文文档</a> · <a href="README_EN.md">English</a> · <a href="#quick-start">Quick start</a> · <a href="docs/openapi.json">API docs</a></p>
 
@@ -21,8 +21,6 @@
 When a reply regresses, was it a model change, a different prompt, or missing judge evidence? Follow the report back to the reply, score rationale and trace, then preserve the failing input in a new regression dataset.
 
 **Acceptance boundary:** verified locally with synthetic targets, including a 200-case batch totaling 209 turns. This is execution coverage, not throughput or model accuracy. Real-product onboarding, judge calibration and production deployment remain unverified.
-
-[![Local acceptance: 78 tests + 3 subtests passed](docs/assets/tests.svg)](docs/ACCEPTANCE.md)
 
 <a id="features"></a>
 
