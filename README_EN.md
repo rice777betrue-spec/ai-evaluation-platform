@@ -12,7 +12,7 @@
 
 <p align="center"><a href="#intro">Introduction</a> · <a href="#features">Features</a> · <a href="#screens">Product gallery</a> · <a href="#architecture">Architecture</a> · <a href="#deployment">Deployment</a> · <a href="#roadmap">Roadmap</a></p>
 
-![AI Eval Platform — Evaluate. Observe. Improve.](docs/assets/banner.png)
+![Experiment comparison: baseline and candidate results on the same dataset](docs/assets/screens/04-experiments.png)
 
 <a id="intro"></a>
 

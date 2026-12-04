@@ -12,7 +12,7 @@
 
 <p align="center"><a href="#intro">项目介绍</a> · <a href="#features">核心功能</a> · <a href="#screens">产品展示</a> · <a href="#architecture">系统架构</a> · <a href="#deployment">快速部署</a> · <a href="#roadmap">开发路线</a></p>
 
-![AI Eval Platform — Evaluate. Observe. Improve.](docs/assets/banner.png)
+![实验对比：同一数据集上的基线与候选结果](docs/assets/screens/04-experiments.png)
 
 <a id="intro"></a>
 
