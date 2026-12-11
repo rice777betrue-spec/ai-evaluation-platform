@@ -68,6 +68,44 @@ class Target(Scoped, Base):
     adapter = text()
 
 
+class ConnectionCredential(Scoped, Base):
+    __tablename__ = 'connection_credentials'
+    __table_args__ = scoped()
+    name = text()
+    kind = text()
+    public = doc()
+    encrypted = text()
+    created_at = Column(String, default=now, nullable=False)
+
+
+class ProductConnection(Scoped, Base):
+    __tablename__ = 'product_connections'
+    __table_args__ = scoped(ref('target_id', 'targets'), ref('credential_id', 'connection_credentials'), UniqueConstraint('target_id'))
+    target_id = text()
+    credential_id = Column(String)
+    config = doc()
+    enabled = Column(Boolean, nullable=False, default=True)
+    verified = Column(JSON)
+    check_state = Column(String, nullable=False, default='unverified')
+    check_message = Column(String, nullable=False, default='尚未验证连接')
+    checked_at = Column(String)
+    updated_at = Column(String, default=now, nullable=False)
+
+
+class ConnectionWindow(Scoped, Base):
+    __tablename__ = 'connection_windows'
+    __table_args__ = scoped(ref('connection_id', 'product_connections'))
+    connection_id = text()
+    starts_at = text()
+    ends_at = text()
+    state = text()
+    approval_reference = text()
+    approved_at = Column(String)
+    permissions = doc()
+    evidence = doc()
+    dispatches = doc()
+
+
 class Dataset(Scoped, Base):
     __tablename__ = "datasets"
     __table_args__ = scoped()

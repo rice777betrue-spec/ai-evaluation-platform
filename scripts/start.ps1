@@ -1,22 +1,33 @@
-[CmdletBinding()]
-param([ValidateRange(1024,65535)][int]$Port=8109)
+﻿[CmdletBinding()]
+param([ValidateRange(1024,65535)][int]$Port=8109, [string]$FrontendDist='frontend/dist', [switch]$EnableZhipu, [string[]]$ApprovedJudgeOrigins=@(), [string[]]$ApprovedLanOrigins=@(), [string[]]$ApprovedMaterialHashes=@())
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$runtime = Join-Path $root 'artifacts\runtime'
+# Keep the original 8109 path; alternate instances never share a worker database.
+$runtime = if ($Port -eq 8109) { Join-Path $root 'artifacts/runtime' } else { Join-Path $root "artifacts/runtime-$Port" }
 $python = Join-Path $root '.venv\Scripts\python.exe'
 New-Item -ItemType Directory -Force $runtime | Out-Null
 if ($Port -lt 1024) {throw 'Reserved service port.'}
 if (Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object LocalPort -eq $port) { throw "Port $port already in use. No service was changed." }
-if (!(Test-Path -LiteralPath "$root\frontend\dist\index.html") -or !(Test-Path -LiteralPath $python)) { throw 'Build the independent frontend and install backend requirements first (see README).' }
-$env:AI_EVAL_FRONTEND_DIST = Join-Path $root 'frontend/dist'
+$dist = [IO.Path]::GetFullPath((Join-Path $root $FrontendDist))
+if (!(Test-Path -LiteralPath (Join-Path $dist 'index.html')) -or !(Test-Path -LiteralPath $python)) { throw 'Build the independent frontend and install backend requirements first (see README).' }
+$env:AI_EVAL_FRONTEND_DIST = $dist
 $env:AI_EVAL_DB = Join-Path $runtime 'platform.sqlite'
 $env:PYTHONPATH = Join-Path $root 'backend'
 $env:AI_EVAL_JUDGE_AUTHORIZED = '0'
 $env:AI_EVAL_PROJECT_JUDGE_ONLY = '1'
 $env:AI_EVAL_GENERATOR_PROJECT = ''
 $env:AI_EVAL_PUBLIC_JUDGE_CATALOG = '[]'
-$env:AI_EVAL_JUDGE_ORIGINS = ''
-$env:AI_EVAL_PUBLIC_MATERIAL_HASHES = ''
+# Approvals are local operator choices; never inferred from a browser form.
+$env:AI_EVAL_JUDGE_APPROVAL_FILE = Join-Path $runtime 'approved-api-addresses.txt'
+$env:AI_EVAL_JUDGE_PAIR_FILE = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) "AI Eval Platform\$Port\address-confirmation.txt"
+if (!(Test-Path -LiteralPath $env:AI_EVAL_JUDGE_APPROVAL_FILE)) {
+    [IO.File]::WriteAllText($env:AI_EVAL_JUDGE_APPROVAL_FILE, "# Trusted API base URLs only. One exact address per line. Never put API keys here.`r`n")
+}
+$env:AI_EVAL_JUDGE_ORIGINS = (@($ApprovedJudgeOrigins) + @(if ($EnableZhipu) { 'https://open.bigmodel.cn' })) -join ','
+$env:AI_EVAL_JUDGE_LAN_ORIGINS = $ApprovedLanOrigins -join ','
+$env:AI_EVAL_FIXED_PROBE = '1' # user-triggered, fixed text only; never a startup request
+$env:AI_EVAL_ZHIPU_FIXED_PROBE = if ($EnableZhipu) { '1' } else { '0' }
+$env:AI_EVAL_PUBLIC_MATERIAL_HASHES = $ApprovedMaterialHashes -join ','
 $env:DEEPEVAL_TELEMETRY_OPT_OUT = '1'
 $env:PYTHONUTF8 = '1'
 Push-Location $root

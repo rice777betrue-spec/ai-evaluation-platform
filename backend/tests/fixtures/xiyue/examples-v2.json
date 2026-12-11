@@ -1,0 +1,1021 @@
+{
+  "notice": "仅离线合成合同样例；不是设备实测或可发往设备的测试授权。source=real仅示意wire格式。",
+  "valid_messages": {
+    "caps-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "capabilities",
+      "mode": "business",
+      "source": "real",
+      "sessions": true,
+      "isolated_sessions": true,
+      "reset": true,
+      "trace": true,
+      "system_prompt": false,
+      "inference_parameters": [],
+      "versions": [
+        "0.1"
+      ],
+      "may_have_side_effects": true,
+      "runtime_architecture": "shared_resident",
+      "cancellation": true,
+      "audio_output": true
+    },
+    "mf-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "manifest",
+      "mode": "business",
+      "manifest_id": "mf-business-01",
+      "business_commit": "d943ae344716241c19b04febac817d2a387e6119",
+      "model_id": "synthetic-model-label",
+      "weights_sha256": "5e2b0767927786a7902e4b597056b9f088734221e54614d8e22988da8aa5725a",
+      "worker_sha256": "168bb067286754f2204369881870bbed198982a7fc7020ffe5226a3040173b84",
+      "runtime_id": "fixture-runtime",
+      "runtime_sha256": "73a8a52110dd49f8ab10b97ef2a7c166d2c82a15cc6bcfd713c79156c0bc54bb",
+      "prompt_sha256": "c3d8a6ac88dcb5235f1b168cc54b20b2d2a734f26d097be35b316cb8a0e19ed3",
+      "profile_sha256": "a1d442dbd5aba2cfa11636003ca1b4a9e5874fb73278216332f0f53ec97930e5",
+      "parameters": {
+        "context_window": 4096,
+        "max_tokens": 224,
+        "temperature": 0.1,
+        "top_k": 1,
+        "top_p": 1.0,
+        "repeat_penalty": 1.06
+      },
+      "seed_id": "seed-empty-v1",
+      "hw_profile_id": "fixture-dedicated-board",
+      "load_verified": true
+    },
+    "ready-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "health",
+      "mode": "business",
+      "ready": true,
+      "manifest_id": "mf-business-01",
+      "reason": null,
+      "runtime_state": "resident",
+      "resource_state": "idle",
+      "service_instance_id": "fixture-service-01"
+    },
+    "create-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "create_session",
+      "mode": "business",
+      "manifest_id": "mf-business-01"
+    },
+    "lease-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "session",
+      "mode": "business",
+      "manifest_id": "mf-business-01",
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "idle_ttl_s": 1200
+    },
+    "business-off-request": {
+      "wire_version": "xy-eval/2",
+      "kind": "execute",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "input": "请关灯。",
+      "config": {},
+      "remaining_ms": 10000,
+      "require_isolation": true,
+      "require_trace": true
+    },
+    "business-off-result": {
+      "wire_version": "xy-eval/2",
+      "kind": "result",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "source": "real",
+      "status": "succeeded",
+      "output": "已发送关灯指令。",
+      "reply_kind": "receipts",
+      "effects": "confirmed",
+      "device_duration_ms": 12.5,
+      "trace_id": "tr-demo-01",
+      "error": null,
+      "resource_state": "released",
+      "speech": {
+        "status": "completed",
+        "reason": null,
+        "segments": 1,
+        "completed_segments": 1,
+        "audibility": "not_verified"
+      }
+    },
+    "business-off-trace": {
+      "wire_version": "xy-eval/2",
+      "kind": "trace",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "source": "real",
+      "trace_id": "tr-demo-01",
+      "spans": [
+        {
+          "span_id": "root",
+          "parent_id": null,
+          "name": "xy.turn",
+          "span_type": "request",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {},
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "route",
+          "parent_id": "root",
+          "name": "xy.route",
+          "span_type": "router",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "route_kind": "receipts"
+          },
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "send",
+          "parent_id": "route",
+          "name": "xy.light.dispatch",
+          "span_type": "tool",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "op": "off"
+          },
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "ack",
+          "parent_id": "send",
+          "name": "xy.light.spi_ack",
+          "span_type": "tool",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "op": "off",
+            "frame_bytes": 208
+          },
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "off",
+          "parent_id": "send",
+          "name": "xy.light.command.off",
+          "span_type": "tool",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "op": "off",
+            "frame_bytes": 208
+          },
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "skip",
+          "parent_id": "root",
+          "name": "xy.llm.generate",
+          "span_type": "inference",
+          "state": "skipped",
+          "evidence": "observed",
+          "detail": {},
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "reply",
+          "parent_id": "root",
+          "name": "xy.reply.final",
+          "span_type": "reply",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "reply_kind": "receipts"
+          },
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "fixture-audio-0",
+          "parent_id": "root",
+          "name": "xy.tts.synthesize",
+          "span_type": "speech",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "segment_index": 0,
+            "backend": "fixture-tts",
+            "text_bytes": 24
+          },
+          "started_at": "2026-12-10T00:00:00Z",
+          "duration_ms": 100
+        },
+        {
+          "span_id": "fixture-audio-1",
+          "parent_id": "root",
+          "name": "xy.audio.artifact",
+          "span_type": "audio",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "segment_index": 0,
+            "samples": 1600,
+            "rate_hz": 16000,
+            "channels": 1,
+            "pcm_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "bytes": 3200,
+            "first_segment": true
+          },
+          "started_at": "2026-12-10T00:00:00Z",
+          "duration_ms": null
+        },
+        {
+          "span_id": "fixture-audio-2",
+          "parent_id": "root",
+          "name": "xy.audio.playback",
+          "span_type": "audio",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "segment_index": 0,
+            "backend": "aplay",
+            "started": true,
+            "returncode": 0
+          },
+          "started_at": "2026-12-10T00:00:00Z",
+          "duration_ms": 100
+        }
+      ]
+    },
+    "business-off-pending": {
+      "wire_version": "xy-eval/2",
+      "kind": "pending",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "state": "dispatched"
+    },
+    "caps-model": {
+      "wire_version": "xy-eval/2",
+      "kind": "capabilities",
+      "mode": "model",
+      "source": "real",
+      "sessions": true,
+      "isolated_sessions": true,
+      "reset": true,
+      "trace": true,
+      "system_prompt": false,
+      "inference_parameters": [],
+      "versions": [
+        "0.1"
+      ],
+      "may_have_side_effects": true,
+      "runtime_architecture": "shared_resident",
+      "cancellation": true,
+      "audio_output": false
+    },
+    "mf-model": {
+      "wire_version": "xy-eval/2",
+      "kind": "manifest",
+      "mode": "model",
+      "manifest_id": "mf-model-01",
+      "business_commit": "d943ae344716241c19b04febac817d2a387e6119",
+      "model_id": "synthetic-model-label",
+      "weights_sha256": "5e2b0767927786a7902e4b597056b9f088734221e54614d8e22988da8aa5725a",
+      "worker_sha256": "168bb067286754f2204369881870bbed198982a7fc7020ffe5226a3040173b84",
+      "runtime_id": "fixture-runtime",
+      "runtime_sha256": "73a8a52110dd49f8ab10b97ef2a7c166d2c82a15cc6bcfd713c79156c0bc54bb",
+      "prompt_sha256": "e993d501bfbbaf5abb18086e9f85010c64b3c1bd831751909f210f09c796074b",
+      "profile_sha256": "3f00793c10579c0a0ac0ac3412850461816300200025d9e4c13d914036a75c8a",
+      "parameters": {
+        "context_window": 4096,
+        "max_tokens": 224,
+        "temperature": 0.1,
+        "top_k": 1,
+        "top_p": 1.0,
+        "repeat_penalty": 1.06
+      },
+      "seed_id": null,
+      "hw_profile_id": "fixture-dedicated-board",
+      "load_verified": true
+    },
+    "ready-model": {
+      "wire_version": "xy-eval/2",
+      "kind": "health",
+      "mode": "model",
+      "ready": true,
+      "manifest_id": "mf-model-01",
+      "reason": null,
+      "runtime_state": "resident",
+      "resource_state": "idle",
+      "service_instance_id": "fixture-service-01"
+    },
+    "create-model": {
+      "wire_version": "xy-eval/2",
+      "kind": "create_session",
+      "mode": "model",
+      "manifest_id": "mf-model-01"
+    },
+    "lease-model": {
+      "wire_version": "xy-eval/2",
+      "kind": "session",
+      "mode": "model",
+      "manifest_id": "mf-model-01",
+      "session_id": "s-model-01",
+      "generation": 1,
+      "idle_ttl_s": 1200
+    },
+    "model-only-request": {
+      "wire_version": "xy-eval/2",
+      "kind": "execute",
+      "spec_version": "0.1",
+      "mode": "model",
+      "request_id": "req-model-only",
+      "run_id": "run-model-only",
+      "case_id": "case-model-only",
+      "turn_id": 1,
+      "session_id": "s-model-01",
+      "generation": 1,
+      "manifest_id": "mf-model-01",
+      "input": "请用一句话作答。",
+      "config": {},
+      "remaining_ms": 10000,
+      "require_isolation": true,
+      "require_trace": true
+    },
+    "model-only-result": {
+      "wire_version": "xy-eval/2",
+      "kind": "result",
+      "spec_version": "0.1",
+      "mode": "model",
+      "request_id": "req-model-only",
+      "run_id": "run-model-only",
+      "case_id": "case-model-only",
+      "turn_id": 1,
+      "session_id": "s-model-01",
+      "generation": 1,
+      "manifest_id": "mf-model-01",
+      "source": "real",
+      "status": "succeeded",
+      "output": "这是一条合成回复。",
+      "reply_kind": "model",
+      "effects": "none_observed",
+      "device_duration_ms": 15.25,
+      "trace_id": "tr-model-only",
+      "error": null,
+      "resource_state": "released",
+      "speech": {
+        "status": "not_applicable",
+        "reason": "model_only",
+        "segments": 0,
+        "completed_segments": 0,
+        "audibility": "not_verified"
+      }
+    },
+    "model-only-trace": {
+      "wire_version": "xy-eval/2",
+      "kind": "trace",
+      "spec_version": "0.1",
+      "mode": "model",
+      "request_id": "req-model-only",
+      "run_id": "run-model-only",
+      "case_id": "case-model-only",
+      "turn_id": 1,
+      "session_id": "s-model-01",
+      "generation": 1,
+      "manifest_id": "mf-model-01",
+      "source": "real",
+      "trace_id": "tr-model-only",
+      "spans": [
+        {
+          "span_id": "root",
+          "parent_id": null,
+          "name": "xy.turn",
+          "span_type": "request",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {},
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "prompt",
+          "parent_id": "root",
+          "name": "xy.prompt.build",
+          "span_type": "prompt",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "history_pairs": 0
+          },
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "gen",
+          "parent_id": "root",
+          "name": "xy.llm.generate",
+          "span_type": "inference",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "output_bytes": 27,
+            "chunks": 2,
+            "backend_input_verified": true
+          },
+          "started_at": null,
+          "duration_ms": 11.75
+        },
+        {
+          "span_id": "reply",
+          "parent_id": "root",
+          "name": "xy.reply.final",
+          "span_type": "reply",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "reply_kind": "model",
+            "output_bytes": 27
+          },
+          "started_at": null,
+          "duration_ms": null
+        }
+      ]
+    },
+    "control-close-finished": {
+      "wire_version": "xy-eval/2",
+      "kind": "control",
+      "control_id": "ctl-close-03",
+      "operation": "close",
+      "mode": "business",
+      "state": "completed",
+      "session": null,
+      "error": null,
+      "request_id": null,
+      "resource_state": null
+    },
+    "foreign-id": {
+      "wire_version": "xy-eval/2",
+      "kind": "problem",
+      "code": "not_found",
+      "phase": "preflight",
+      "dispatch": "not_dispatched",
+      "message": "资源不存在或不可访问。"
+    },
+    "profile-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "profile",
+      "profile_id": "shared-resident-v1",
+      "mode": "business",
+      "execution_boundary": "voice-text-full",
+      "shared_resources": [
+        "llm",
+        "tts",
+        "speaker",
+        "light"
+      ],
+      "session_isolation": true,
+      "memory_isolation": true,
+      "prompt_sha256": "c3d8a6ac88dcb5235f1b168cc54b20b2d2a734f26d097be35b316cb8a0e19ed3",
+      "parameters": {
+        "context_window": 4096,
+        "max_tokens": 224,
+        "temperature": 0.1,
+        "top_k": 1,
+        "top_p": 1.0,
+        "repeat_penalty": 1.06
+      },
+      "voice": {
+        "stream": true,
+        "segmentation": "multi",
+        "relevant_history": true,
+        "load_policy": "resident",
+        "tts_backend": "fixture-tts",
+        "private_voice": false,
+        "voice_readback": true,
+        "trusted": false
+      },
+      "audio_evidence": "process-only",
+      "physical_audibility": "not_verified",
+      "source_revision": "d943ae344716241c19b04febac817d2a387e6119",
+      "source_sha256": {
+        "core/voice.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    "profile-model": {
+      "wire_version": "xy-eval/2",
+      "kind": "profile",
+      "profile_id": "shared-resident-v1",
+      "mode": "model",
+      "execution_boundary": "model-only",
+      "shared_resources": [
+        "llm"
+      ],
+      "session_isolation": true,
+      "memory_isolation": true,
+      "prompt_sha256": "e993d501bfbbaf5abb18086e9f85010c64b3c1bd831751909f210f09c796074b",
+      "parameters": {
+        "context_window": 4096,
+        "max_tokens": 224,
+        "temperature": 0.1,
+        "top_k": 1,
+        "top_p": 1.0,
+        "repeat_penalty": 1.06
+      },
+      "voice": null,
+      "audio_evidence": "process-only",
+      "physical_audibility": "not_verified",
+      "source_revision": "d943ae344716241c19b04febac817d2a387e6119",
+      "source_sha256": {
+        "core/voice.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    "busy-business": {
+      "wire_version": "xy-eval/2",
+      "kind": "health",
+      "mode": "business",
+      "ready": true,
+      "manifest_id": "mf-business-01",
+      "reason": null,
+      "runtime_state": "resident",
+      "resource_state": "busy",
+      "service_instance_id": "fixture-service-01"
+    },
+    "cancel-business": {
+      "wire_version": "xy-eval/2",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "kind": "cancel_request"
+    },
+    "cancel-pending": {
+      "wire_version": "xy-eval/2",
+      "kind": "control",
+      "control_id": "fixture-cancel-01",
+      "operation": "cancel",
+      "mode": "business",
+      "state": "accepted",
+      "session": null,
+      "error": null,
+      "request_id": "req-demo-01",
+      "resource_state": null
+    },
+    "cancel-completed": {
+      "wire_version": "xy-eval/2",
+      "kind": "control",
+      "control_id": "fixture-cancel-01",
+      "operation": "cancel",
+      "mode": "business",
+      "state": "completed",
+      "session": null,
+      "error": null,
+      "request_id": "req-demo-01",
+      "resource_state": "released"
+    },
+    "standby-result": {
+      "wire_version": "xy-eval/2",
+      "kind": "result",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "source": "real",
+      "status": "succeeded",
+      "output": null,
+      "reply_kind": null,
+      "effects": "none_observed",
+      "device_duration_ms": 12.5,
+      "trace_id": "tr-demo-01",
+      "error": null,
+      "resource_state": "released",
+      "speech": {
+        "status": "not_applicable",
+        "reason": "standby",
+        "segments": 0,
+        "completed_segments": 0,
+        "audibility": "not_verified"
+      }
+    },
+    "standby-trace": {
+      "wire_version": "xy-eval/2",
+      "kind": "trace",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "source": "real",
+      "trace_id": "tr-demo-01",
+      "spans": [
+        {
+          "span_id": "root",
+          "parent_id": null,
+          "name": "xy.turn",
+          "span_type": "request",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {},
+          "started_at": null,
+          "duration_ms": null
+        },
+        {
+          "span_id": "standby1",
+          "parent_id": "root",
+          "name": "xy.voice.standby",
+          "span_type": "voice",
+          "state": "completed",
+          "evidence": "observed",
+          "detail": {
+            "reason": "user"
+          },
+          "started_at": "2026-12-10T00:00:00Z",
+          "duration_ms": null
+        }
+      ]
+    },
+    "playback-failed-result": {
+      "wire_version": "xy-eval/2",
+      "kind": "result",
+      "spec_version": "0.1",
+      "mode": "business",
+      "request_id": "req-demo-01",
+      "run_id": "run-demo-01",
+      "case_id": "case-demo-01",
+      "turn_id": 1,
+      "session_id": "s-demo-01",
+      "generation": 1,
+      "manifest_id": "mf-business-01",
+      "source": "real",
+      "status": "failed",
+      "output": "已发送关灯指令。",
+      "reply_kind": "partial_error",
+      "effects": "confirmed",
+      "device_duration_ms": 12.5,
+      "trace_id": "tr-demo-01",
+      "error": {
+        "code": "playback_error",
+        "message": "Playback failed",
+        "phase": "execute"
+      },
+      "resource_state": "released",
+      "speech": {
+        "status": "failed",
+        "reason": null,
+        "segments": 1,
+        "completed_segments": 0,
+        "audibility": "not_verified"
+      }
+    }
+  },
+  "invalid_schema": [
+    {
+      "id": "no-artificial-window",
+      "message": {
+        "wire_version": "xy-eval/2",
+        "kind": "execute",
+        "spec_version": "0.1",
+        "mode": "business",
+        "request_id": "req-demo-01",
+        "run_id": "run-demo-01",
+        "case_id": "case-demo-01",
+        "turn_id": 1,
+        "session_id": "s-demo-01",
+        "generation": 1,
+        "manifest_id": "mf-business-01",
+        "input": "请关灯。",
+        "config": {},
+        "remaining_ms": 10000,
+        "require_isolation": true,
+        "require_trace": true,
+        "window_id": "forbidden"
+      }
+    },
+    {
+      "id": "not-real-audibility",
+      "message": {
+        "wire_version": "xy-eval/2",
+        "kind": "result",
+        "spec_version": "0.1",
+        "mode": "business",
+        "request_id": "req-demo-01",
+        "run_id": "run-demo-01",
+        "case_id": "case-demo-01",
+        "turn_id": 1,
+        "session_id": "s-demo-01",
+        "generation": 1,
+        "manifest_id": "mf-business-01",
+        "source": "real",
+        "status": "succeeded",
+        "output": "已发送关灯指令。",
+        "reply_kind": "receipts",
+        "effects": "confirmed",
+        "device_duration_ms": 12.5,
+        "trace_id": "tr-demo-01",
+        "error": null,
+        "resource_state": "released",
+        "speech": {
+          "status": "completed",
+          "reason": null,
+          "segments": 1,
+          "completed_segments": 1,
+          "audibility": "heard"
+        }
+      }
+    },
+    {
+      "id": "model-must-not-speak",
+      "message": {
+        "wire_version": "xy-eval/2",
+        "kind": "result",
+        "spec_version": "0.1",
+        "mode": "model",
+        "request_id": "req-model-only",
+        "run_id": "run-model-only",
+        "case_id": "case-model-only",
+        "turn_id": 1,
+        "session_id": "s-model-01",
+        "generation": 1,
+        "manifest_id": "mf-model-01",
+        "source": "real",
+        "status": "succeeded",
+        "output": "这是一条合成回复。",
+        "reply_kind": "model",
+        "effects": "none_observed",
+        "device_duration_ms": 15.25,
+        "trace_id": "tr-model-only",
+        "error": null,
+        "resource_state": "released",
+        "speech": {
+          "status": "completed",
+          "reason": null,
+          "segments": 1,
+          "completed_segments": 1,
+          "audibility": "not_verified"
+        }
+      }
+    },
+    {
+      "id": "failed-player-not-completed",
+      "message": {
+        "wire_version": "xy-eval/2",
+        "kind": "trace",
+        "spec_version": "0.1",
+        "mode": "business",
+        "request_id": "req-demo-01",
+        "run_id": "run-demo-01",
+        "case_id": "case-demo-01",
+        "turn_id": 1,
+        "session_id": "s-demo-01",
+        "generation": 1,
+        "manifest_id": "mf-business-01",
+        "source": "real",
+        "trace_id": "tr-demo-01",
+        "spans": [
+          {
+            "span_id": "root",
+            "parent_id": null,
+            "name": "xy.turn",
+            "span_type": "request",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {},
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "route",
+            "parent_id": "root",
+            "name": "xy.route",
+            "span_type": "router",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "route_kind": "receipts"
+            },
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "send",
+            "parent_id": "route",
+            "name": "xy.light.dispatch",
+            "span_type": "tool",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "op": "off"
+            },
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "ack",
+            "parent_id": "send",
+            "name": "xy.light.spi_ack",
+            "span_type": "tool",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "op": "off",
+              "frame_bytes": 208
+            },
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "off",
+            "parent_id": "send",
+            "name": "xy.light.command.off",
+            "span_type": "tool",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "op": "off",
+              "frame_bytes": 208
+            },
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "skip",
+            "parent_id": "root",
+            "name": "xy.llm.generate",
+            "span_type": "inference",
+            "state": "skipped",
+            "evidence": "observed",
+            "detail": {},
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "reply",
+            "parent_id": "root",
+            "name": "xy.reply.final",
+            "span_type": "reply",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "reply_kind": "receipts"
+            },
+            "started_at": null,
+            "duration_ms": null
+          },
+          {
+            "span_id": "fixture-audio-0",
+            "parent_id": "root",
+            "name": "xy.tts.synthesize",
+            "span_type": "speech",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "segment_index": 0,
+              "backend": "fixture-tts",
+              "text_bytes": 24
+            },
+            "started_at": "2026-12-10T00:00:00Z",
+            "duration_ms": 100
+          },
+          {
+            "span_id": "fixture-audio-1",
+            "parent_id": "root",
+            "name": "xy.audio.artifact",
+            "span_type": "audio",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "segment_index": 0,
+              "samples": 1600,
+              "rate_hz": 16000,
+              "channels": 1,
+              "pcm_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "bytes": 3200,
+              "first_segment": true
+            },
+            "started_at": "2026-12-10T00:00:00Z",
+            "duration_ms": null
+          },
+          {
+            "span_id": "fixture-audio-2",
+            "parent_id": "root",
+            "name": "xy.audio.playback",
+            "span_type": "audio",
+            "state": "completed",
+            "evidence": "observed",
+            "detail": {
+              "segment_index": 0,
+              "backend": "aplay",
+              "started": true,
+              "returncode": 1
+            },
+            "started_at": "2026-12-10T00:00:00Z",
+            "duration_ms": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "standby-not-silent-success",
+      "message": {
+        "wire_version": "xy-eval/2",
+        "kind": "result",
+        "spec_version": "0.1",
+        "mode": "business",
+        "request_id": "req-demo-01",
+        "run_id": "run-demo-01",
+        "case_id": "case-demo-01",
+        "turn_id": 1,
+        "session_id": "s-demo-01",
+        "generation": 1,
+        "manifest_id": "mf-business-01",
+        "source": "real",
+        "status": "succeeded",
+        "output": null,
+        "reply_kind": null,
+        "effects": "none_observed",
+        "device_duration_ms": 12.5,
+        "trace_id": "tr-demo-01",
+        "error": null,
+        "resource_state": "released",
+        "speech": {
+          "status": "not_applicable",
+          "reason": "no_output",
+          "segments": 0,
+          "completed_segments": 0,
+          "audibility": "not_verified"
+        }
+      }
+    },
+    {
+      "id": "cancel-needs-target",
+      "message": {
+        "wire_version": "xy-eval/2",
+        "kind": "control",
+        "control_id": "fixture-cancel-01",
+        "operation": "cancel",
+        "mode": "business",
+        "state": "completed",
+        "session": null,
+        "error": null,
+        "request_id": null,
+        "resource_state": "released"
+      }
+    }
+  ],
+  "canonical_vectors": [
+    {
+      "value": {
+        "z": -0.0,
+        "a": [
+          1e-08,
+          1.0,
+          "中文"
+        ]
+      },
+      "canonical": "{\"a\":[0.00000001,1,\"中文\"],\"z\":0}"
+    }
+  ]
+}

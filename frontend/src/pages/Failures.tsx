@@ -1,4 +1,5 @@
-import { useContext, useState } from "react";
+import RegressionEditor from '../components/RegressionEditor';
+import { useContext, useEffect, useState } from "react";
 import {
   World,
   label,
@@ -20,10 +21,9 @@ export function Failures({ id }: { id: string }) {
   const api = useApi(),
     a = useAction(),
     submit = useSubmit(),
-    { go } = useContext(World),
+    { go, dirty } = useContext(World),
     [rev, R] = useState(0),
-    [tab, B] = useState("reports"),
-    [search, Search] = useState(""),
+    [planDirty,PlanDirty] = useState(false),
     [ds, D] = useState(""),
     [target, T] = useState(""),
     [prompt, P] = useState(""),
@@ -31,7 +31,6 @@ export function Failures({ id }: { id: string }) {
     opt = useOptions(),
     ps = usePromptOptions();
   const list = useRead("failures", () => api("/failures"), [], rev),
-    tasks = useRead("reports", () => api("/tasks"), [], rev),
     q = useRead(id, () => api("/failures/" + id), null, rev),
     vs = useRead(ds, () => api("/datasets/" + ds + "/versions"), [], rev),
     f = q.data;
@@ -41,6 +40,7 @@ export function Failures({ id }: { id: string }) {
       Record<"state" | "hypothesis" | "verified_cause" | "verification", string>
     >
   >({});
+  useEffect(()=>{dirty(planDirty||Object.keys(edits).length>0||!!inference);return()=>dirty(false)},[planDirty,edits,inference]);
   const form = {
     state: f?.state ?? "pending",
     hypothesis: f?.hypothesis ?? "",
@@ -56,54 +56,23 @@ export function Failures({ id }: { id: string }) {
           a.message ||
           list.error ||
           q.error ||
-          tasks.error ||
           vs.error ||
           opt.error
         }
       />
       {!id ? (
         <>
-          <div className="actions">
-            <Button
-              variant={tab === "fail" ? "primary" : "outline"}
-              onClick={() => B("fail")}
-            >
-              失败案例库
-            </Button>
-            <Button
-              variant={tab === "reports" ? "primary" : "outline"}
-              onClick={() => B("reports")}
-            >
-              评测报告
-            </Button>
-          </div>
-          {tab === "reports" ? (
-            <section>
-              <h2>任务报告</h2><Field title="查找任务报告"><input value={search} onChange={e=>Search(e.target.value)} placeholder="任务编号、来源或状态"/></Field>
-              {!tasks.data.length && <Empty>暂无任务报告</Empty>}
-              {tasks.data.length>0&&!tasks.data.some((t:any)=>`${t.id} ${label(t.lifecycle)} ${t.source}`.includes(search.trim()))&&<Empty>没有匹配的报告</Empty>}
-              {tasks.data.filter((t:any)=>`${t.id} ${label(t.lifecycle)} ${t.source}`.includes(search.trim())).map((t: any) => (
-                <div className="row" key={t.id}>
-                  <code>{t.id.slice(0, 10)}</code>
-                  <span>
-                    {label(t.lifecycle)} · {t.source}
-                  </span>
-                  <Button onClick={() => go("report/" + t.id)}>查看报告</Button>
-                </div>
-              ))}
-            </section>
-          ) : (
             <section>
               <h2>失败案例库</h2>
               <p className="muted">
-                从任务报告的明确质量失败生成案例；未评分与结果未知不会自动入库。
+                汇集自动评分失败与人工标记问题，原始评分和证据保持不变。
               </p>
               {!list.data.length ? (
                 <Empty>尚无已归档的失败证据</Empty>
               ) : (
                 list.data.map((x: any) => (
                   <div className="row" key={x.id}>
-                    <b>{x.name}</b>
+                    <b>{x.name}</b><small>{x.source==='manual'?'人工标记':'自动评分失败'}</small>
                     <span className="badge">{states[x.state]}</span>
                     <Button onClick={() => go("failures/" + x.id)}>
                       查看案例
@@ -112,7 +81,6 @@ export function Failures({ id }: { id: string }) {
                 ))
               )}
             </section>
-          )}
         </>
       ) : (
         f && (
@@ -124,8 +92,8 @@ export function Failures({ id }: { id: string }) {
               <Button onClick={() => go("failures")}>返回案例库</Button>
             </div>
             <section>
-              <h2>修复前证据</h2>
-              <Evidence c={f.original.case} />
+              <h2>修复前证据</h2><p>{f.source==='manual'?'人工标记（未改变评分）':'自动评分失败'} · {f.reason||'原因见原始评分'}</p>
+              <Evidence c={f.original.case} snapshot={f.original.snapshot} />
               <div className="actions">
                 <Button onClick={() => go("report/" + f.run_id)}>
                   原始任务报告
@@ -187,11 +155,11 @@ export function Failures({ id }: { id: string }) {
                 </Button>
               </div>
             </section>
-            <section>
+            <section className="ux-regression">
               <h2>回归验证</h2>
               {!f.regression_case_id ? (
                 <>
-                  <p>发布新版本会保留原数据集的所有用例，不会自动执行。</p>
+                  <RegressionEditor key={id} failure={f} metrics={opt.data.metrics} onSaved={()=>R(x=>x+1)} onDirty={PlanDirty}/><p>发布新版本会保留原数据集的所有用例，不会自动执行。</p>
                   <Pick
                     title="回归数据集"
                     list={opt.data.datasets}
@@ -199,7 +167,7 @@ export function Failures({ id }: { id: string }) {
                     onChange={D}
                   />
                   <Button
-                    disabled={a.busy || !ds || vs.loading || !!vs.error}
+                    disabled={planDirty || a.busy || !ds || vs.loading || !!vs.error}
                     onClick={() =>
                       a.act(async () => {
                         await api(base + "/publish", {

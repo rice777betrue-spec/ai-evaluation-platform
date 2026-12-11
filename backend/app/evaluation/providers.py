@@ -50,7 +50,7 @@ def snapshot(rule, settings=None):
 
     if not settings and os.getenv('AI_EVAL_PROJECT_JUDGE_ONLY')=='1': cfg.update(model=None,port=None,authorized=False)
     if settings:
-        cfg.update(settings);cfg['port']=None
+        cfg.update({k:v for k,v in settings.items() if k not in ('display_name','note','models','website')});cfg['port']=None
     return cfg
 
 

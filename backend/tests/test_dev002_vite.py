@@ -25,6 +25,11 @@ def test_vite_proxy(migrated,tmp_path):
                         time.sleep(.1)
                     assert '/src/main.tsx' in c.get('/').text
                     assert c.get('/api/v1/health').json()['data']['status']=='ok'
+                    project = c.post('/api/v1/projects',json={'name':'Vite remembered access'}).json()['data']
+                    remembered = c.post('/api/v1/browser-session/remember',json={},headers={
+                        'Origin':str(c.base_url).rstrip('/'),'Authorization':'Bearer '+project['token']})
+                    assert remembered.status_code == 200
+                    assert c.get('/api/v1/projects/'+project['id']).status_code == 200
             finally:
                 if proc.poll() is None: proc.terminate()
                 proc.wait(timeout=10)

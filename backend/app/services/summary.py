@@ -37,7 +37,7 @@ def summarize(db, pid, r):
             headers["Authorization"] = "Bearer " + secret
         conn.request(
             "POST",
-            "/v1/chat/completions",
+            transport.api_path(url, "chat/completions"),
             json.dumps(
                 dict(
                     model=data["model"],

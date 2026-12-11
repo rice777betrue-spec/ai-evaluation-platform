@@ -34,6 +34,7 @@ class Named(Body):
 
 class TargetIn(Named):
     adapter: Name
+    binding_id: str | None = Field(default=None,pattern=r"^[0-9a-f]{32}$")
 
 
 Category = Literal['业务路由','模型能力','Prompt 效果','记忆能力','多轮对话']
@@ -270,6 +271,7 @@ class CaseDetail(CaseResultOut):
 
 
 class Task(Body):
+    session_mode: Literal["single", "multi"] | None = None
     prompt_version_id: Id | None = None
     client_key: Annotated[str, Field(min_length=1, max_length=128)]
     target_id: Id

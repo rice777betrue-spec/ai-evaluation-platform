@@ -38,7 +38,8 @@ def test_user_journey(migrated):
 
         f("已有项目令牌").fill(a.project["token"])
         b("重新授权").click()
-        b("实验对比").click()
+        expect(f("当前项目")).to_have_value(a.project["id"])
+        b("版本对比").click()
         b("新建 A/B 实验").click()
         f("共同数据集").select_option(label="客服回归")
         f("共同数据版本").select_option(index=1)
@@ -58,7 +59,7 @@ def test_user_journey(migrated):
         snap("02-comparison")
         b("切换基线").click()
         expect(p.locator("summary").filter(has_text="确认语").filter(has_text="通过 → 不通过")).to_be_visible()
-        b("实验对比").click()
+        b("版本对比").click()
         p.get_by_role("row").filter(has_text="基线 A").get_by_role(
             "button", name="任务报告"
         ).click()
@@ -69,7 +70,7 @@ def test_user_journey(migrated):
         with p.expect_download() as dl:
             b("导出 Excel").click()
         assert dl.value.suggested_filename.endswith(".xlsx")
-        b("生成失败案例").click()
+        b("保存失败案例").click();b("确认保存失败案例").click();expect(p.get_by_text("已保存到失败案例库",exact=True)).to_be_visible();b("失败案例").click();b("查看案例").click()
         f("推测原因").fill("原配置未转换输入大小写，需回归核验。")
         b("保存处理记录").click()
         f("回归数据集").select_option(label="客服回归")

@@ -1,0 +1,165 @@
+{
+  "fixture_only": true,
+  "device_connected": false,
+  "note": "structural examples only; TLS tests must generate temporary valid certificate material",
+  "messages": [
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "prepare",
+      "rotation_id": "fixture-r1",
+      "slot_id": "fixture-model",
+      "expected_generation": 1,
+      "expected_trust_generation": 1,
+      "csr_pem": "STRUCTURAL_FIXTURE_CSR_NOT_A_CERTIFICATE"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "rotation",
+      "rotation_id": "fixture-r1",
+      "slot_id": "fixture-model",
+      "state": "prepared",
+      "expected_generation": 1,
+      "candidate_generation": 2,
+      "trust_generation": 1,
+      "csr_pem": "STRUCTURAL_FIXTURE_CSR_NOT_A_CERTIFICATE",
+      "candidate_fingerprint": null,
+      "overlap_until": null
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "commit",
+      "rotation_id": "fixture-r1",
+      "expected_generation": 1,
+      "expected_trust_generation": 1,
+      "certificate_pem": "STRUCTURAL_FIXTURE_LEAF",
+      "issuer_chain_pem": "STRUCTURAL_FIXTURE_CHAIN"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "proof",
+      "rotation_id": "fixture-r1",
+      "slot_id": "fixture-model",
+      "candidate_generation": 2,
+      "candidate_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "proof_token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "confirm",
+      "rotation_id": "fixture-r1",
+      "proof_token": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "retire",
+      "rotation_id": "fixture-r1"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "revoke",
+      "command_id": "fixture-revocation",
+      "slot_id": "fixture-model",
+      "generation": 1,
+      "reason": "superseded"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "prepare",
+      "rotation_id": "fixture-server",
+      "slot_id": "fixture-server",
+      "expected_generation": 3,
+      "expected_trust_generation": 1,
+      "csr_pem": null
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "rotation",
+      "rotation_id": "fixture-server",
+      "slot_id": "fixture-server",
+      "state": "committing",
+      "expected_generation": 3,
+      "candidate_generation": 5,
+      "trust_generation": 1,
+      "csr_pem": "STRUCTURAL_FIXTURE_CSR_NOT_A_CERTIFICATE",
+      "candidate_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "overlap_until": null
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "prepare",
+      "rotation_id": "fixture-maintenance",
+      "slot_id": "fixture-maintenance",
+      "expected_generation": 3,
+      "expected_trust_generation": 1,
+      "csr_pem": "STRUCTURAL_FIXTURE_CSR_NOT_A_CERTIFICATE"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "rotation",
+      "rotation_id": "fixture-maintenance",
+      "slot_id": "fixture-maintenance",
+      "state": "committing",
+      "expected_generation": 3,
+      "candidate_generation": 5,
+      "trust_generation": 1,
+      "csr_pem": "STRUCTURAL_FIXTURE_CSR_NOT_A_CERTIFICATE",
+      "candidate_fingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "overlap_until": null
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "abort",
+      "rotation_id": "fixture-abort"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "revoke",
+      "command_id": "fixture-revoke-all",
+      "slot_id": "fixture-model",
+      "generation": null,
+      "reason": "operator_revoked"
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "deployment_id": "fixture-deployment",
+      "kind": "status",
+      "slots": [
+        {
+          "slot_id": "fixture-model",
+          "role": "model",
+          "scope": {
+            "project_id": "fixture-project",
+            "target_id": "fixture-target",
+            "binding_id": "fixture-target",
+            "mode": "model",
+            "environment": "fixture"
+          },
+          "generation": 2,
+          "trust_generation": 1,
+          "fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expires_at": "2027-03-11T00:00:00+00:00",
+          "authorization_revoked": false
+        }
+      ]
+    },
+    {
+      "wire_version": "xy-cert/1",
+      "kind": "problem",
+      "code": "not_ready",
+      "retryable": true
+    }
+  ]
+}

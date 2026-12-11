@@ -13,7 +13,7 @@ def main(data, fixture=False):
     # Allow only the explicitly configured local judge port; SDKs cannot phone home.
     from pathlib import Path
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'backend'))
-    from app.evaluation.transport import resolve
+    from app.evaluation.transport import resolve, api_path
     endpoint=data.get('endpoint'); target=resolve(endpoint) if endpoint and not fixture else None
     allowed = (target[2],target[1]) if target else None if fixture else ('127.0.0.1', int(os.environ['AI_EVAL_JUDGE_PORT']))
     def audit(event, args):
@@ -45,7 +45,11 @@ def main(data, fixture=False):
                     conn=cls(u.hostname,port,timeout=20);conn._create_connection=lambda address,timeout,source_address: socket.create_connection((ip,port),timeout,source_address)
                 else: conn=http.client.HTTPConnection(*allowed, timeout=20)
                 try:
-                    conn.request('POST','/v1/chat/completions',json.dumps({'model':data['model'],'messages':[{'role':'user','content':prompt}], 'response_format':{'type':'json_object'},'temperature':0}),{'Content-Type':'application/json',**({'Authorization':'Bearer '+data['credential']} if data.get('credential') else {})})
+                    request = {'model':data['model'],'messages':[{'role':'user','content':prompt}], 'temperature':0}
+                    # G-Eval already specifies the JSON schema in its prompt. Not all compatible gateways accept response_format.
+                    if not endpoint:
+                        request['response_format']={'type':'json_object'}
+                    conn.request('POST',api_path(endpoint, 'chat/completions') if endpoint else '/v1/chat/completions',json.dumps(request),{'Content-Type':'application/json',**({'Authorization':'Bearer '+data['credential']} if data.get('credential') else {})})
                     r=conn.getresponse()
                     if r.status in (429,503): raise BlockingIOError('busy')
                     if r.status!=200: raise ValueError('Judge request failed')

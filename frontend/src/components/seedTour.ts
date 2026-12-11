@@ -1,6 +1,6 @@
 // Seed a NEW project only: no changes to any existing project and no judge authorization.
 import {request,type Project} from '../client';
-export async function seedTour(authorize:(p:Project)=>void){
+export async function seedTour(authorize:(p:Project)=>Promise<void>){
  const p=await request('/projects','',{name:'DEV-003B 合成演示'});
  try {
  const api=(url:string,body:object)=>request(`/projects/${p.id}${url}`,p.token,body);
@@ -10,13 +10,13 @@ export async function seedTour(authorize:(p:Project)=>void){
  const prompt=await api('/prompts',{name:'简洁中文回答',content:'简洁回答，未知时说明原因。'});await api(`/prompts/${prompt.id}/publish`,{});
  const ds=await api('/datasets',{name:'记忆回读 · 合成样本'});const v=await api(`/datasets/${ds.id}/versions`,{cases:[{name:'写入与读取',turns:['remember 蓝色','recall'],references:['stored','蓝色']},{name:'不需要读取',turns:['你好'],references:[null]}]});
  const run=await api('/tasks',{target_id:target.id,dataset_version_id:v.id,metric_version_ids:[metric.id,ai.id],client_key:crypto.randomUUID()});
- authorize(p);return run.id as string;
- }catch(error){authorize(p);throw error}
+ await authorize(p);return run.id as string;
+ }catch(error){await authorize(p);throw error}
 }
 
 // Only user-triggered, always a fresh project. All results come from the worker.
-export async function seedComparison(authorize:(p:Project)=>void){
- const p=await request('/projects','',{name:'DEV-003C · 合成实验'});authorize(p);
+export async function seedComparison(authorize:(p:Project)=>Promise<void>){
+ const p=await request('/projects','',{name:'DEV-003C · 合成实验'});await authorize(p);
  const api=(path:string,body:object)=>request(`/projects/${p.id}${path}`,p.token,body);
  const t=await api('/targets',{name:'文本模型模拟器',adapter:'mock.llm'});
  const d=await api('/datasets',{name:'输入规范化 · 合成回归集'});

@@ -4,6 +4,11 @@
 
 | 环境 | 包 | 版本 | 元数据中的许可声明 |
 |---|---|---|---|
+| backend | attrs | 26.1.0 | MIT |
+| backend | jsonschema | 4.26.0 | MIT |
+| backend | jsonschema-specifications | 2025.9.1 | MIT |
+| backend | referencing | 0.37.0 | MIT |
+| backend | rpds-py | 2026.9.1 | MIT |
 | backend | Mako | 1.4.3 | MIT |
 | backend | MarkupSafe | 3.0.4 | BSD-3-Clause |
 | backend | Pygments | 2.21.0 | BSD-2-Clause |
@@ -237,3 +242,6 @@
 | judge | wheel | 0.48.0 | MIT |
 | judge | wrapt | 2.5.2 | BSD-2-Clause |
 | judge | yarl | 1.25.1 | Apache-2.0 |
+## PRE-002B-UI-IMP 加密存储依赖（2026-12-10）
+
+从本机安装包 metadata 核对并锁定：`cryptography==49.0.0`（Apache-2.0 OR BSD-3-Clause）、`cffi==2.1.1`（MIT-0）、`pycparser==3.12`（BSD-3-Clause）。用于项目内 mTLS 凭据加密和证书校验，未引入第三方凭据托管或外部网络服务。具体版本见根目录 `requirements.lock`。

@@ -1,0 +1,17 @@
+{
+  "format": "eval-cases-v1",
+  "cases": [
+    {
+      "name": "单题数字格式检查（仅导入草稿，不自动执行）",
+      "turns": ["三加五等于几？只回答数字。"],
+      "references": ["8"],
+      "category": "模型能力",
+      "spec": {
+        "entry": "model",
+        "tags": ["单题", "数字格式"],
+        "metric_version_ids": [],
+        "initial_state": "需要新批准窗口；使用独立隔离会话，保持设备既有配置"
+      }
+    }
+  ]
+}

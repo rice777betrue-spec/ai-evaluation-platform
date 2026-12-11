@@ -11,6 +11,7 @@ from filelock import FileLock
 from sqlalchemy import text
 from starlette.exceptions import HTTPException
 from .api.routes import api
+from .adapters.xiyue.bindings import BindingError
 from .core.db import Session, engine
 from .workers.serial import Worker, reconcile
 from alembic.config import Config
@@ -29,25 +30,36 @@ async def lifespan(app):
                     raise RuntimeError("Run alembic upgrade head before startup")
                 reconcile(db)
             app.state.write_lock = asyncio.Lock()
-            worker = Worker(); worker.thread.start()
+            worker = Worker(); app.state.worker = worker; worker.thread.start()
+            from app.services.certificates.runtime import start as start_cert_renewal
+            renewal = None
             try:
+                renewal = start_cert_renewal()
                 yield
             finally:
+                if renewal is not None:
+                    renewal.stop.set(); renewal.thread.join()
                 worker.stop.set(); worker.thread.join()
         finally:
             engine.dispose()
 
 
 app = FastAPI(
-    title="AI Eval Platform (mock only)",
-    version="0.8.0",
+    title="AI Eval Platform",
+    version="0.9.5",
     docs_url=None,
     redoc_url=None,
     lifespan=lifespan,
 )
 app.include_router(api)
+from app.api.browser_session import router as browser_session_router
+app.include_router(browser_session_router)
+from app.api.connections import router as connections_router
+app.include_router(connections_router)
 from app.api.authoring import router as authoring_router
 app.include_router(authoring_router)
+from app.api.ux import router as ux_router
+app.include_router(ux_router)
 from app.api.experiments import router as experiments_router
 from app.api.reporting import router as reports_router
 from app.api.failures import router as failures_router
@@ -75,7 +87,7 @@ async def swagger():
 
 @app.middleware("http")
 async def serial_writes(request, call_next):
-    if not request.url.path.endswith(("/runs", "/scores", "/metric-trial", "/judge-settings/check")) and request.method in ("PATCH", "POST", "PUT", "DELETE"):
+    if not request.url.path.endswith(("/runs", "/scores", "/metric-trial", "/judge-settings/check", "/targets")) and request.method in ("PATCH", "POST", "PUT", "DELETE"):
         async with request.app.state.write_lock:
             return await call_next(request)
     return await call_next(request)
@@ -94,6 +106,11 @@ async def http_error(request, exc):
     return failure(
         exc.status_code, "http_" + str(exc.status_code), exc.detail, exc.headers
     )
+
+
+@app.exception_handler(BindingError)
+async def binding_error(request, exc):
+    return failure(409, 'product_binding', str(exc))
 
 
 @app.exception_handler(RequestValidationError)

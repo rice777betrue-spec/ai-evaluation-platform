@@ -1,0 +1,3753 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Shared resident evaluation · xy-eval/2",
+  "description": "Joint candidate. Synthetic fixtures do not establish live execution. Enforce the accompanying lifecycle and cross-message rules.",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/health"
+    },
+    {
+      "$ref": "#/definitions/capabilities"
+    },
+    {
+      "$ref": "#/definitions/manifest"
+    },
+    {
+      "$ref": "#/definitions/create_session"
+    },
+    {
+      "$ref": "#/definitions/session"
+    },
+    {
+      "$ref": "#/definitions/execute"
+    },
+    {
+      "$ref": "#/definitions/pending"
+    },
+    {
+      "$ref": "#/definitions/result"
+    },
+    {
+      "$ref": "#/definitions/trace"
+    },
+    {
+      "$ref": "#/definitions/problem"
+    },
+    {
+      "$ref": "#/definitions/control"
+    },
+    {
+      "$ref": "#/definitions/profile"
+    },
+    {
+      "$ref": "#/definitions/cancel_request"
+    }
+  ],
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "errorCode": {
+      "enum": [
+        "invalid_input",
+        "input_too_long",
+        "invalid_config",
+        "unsupported",
+        "not_authorized",
+        "not_found",
+        "expired",
+        "stale_generation",
+        "idempotency_conflict",
+        "slot_taken",
+        "resource_busy",
+        "isolation_unavailable",
+        "not_ready",
+        "manifest_mismatch",
+        "timeout",
+        "cancelled",
+        "storage_error",
+        "light_io_error",
+        "inference_error",
+        "input_mismatch",
+        "invalid_output",
+        "empty_output",
+        "protocol",
+        "unavailable",
+        "outcome_unknown",
+        "session_busy",
+        "trace_unavailable",
+        "invalid_session",
+        "not_dispatched",
+        "invalid_response",
+        "tts_error",
+        "audio_invalid",
+        "playback_error",
+        "cleanup_failed"
+      ]
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/definitions/errorCode"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "phase": {
+          "enum": [
+            "preflight",
+            "execute",
+            "normalize"
+          ]
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "phase"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "system_prompt": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "inference": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8192
+            }
+          },
+          "minProperties": 1
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "health"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "manifest_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/errorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime_state": {
+          "enum": [
+            "resident",
+            "recovering",
+            "unavailable"
+          ]
+        },
+        "resource_state": {
+          "enum": [
+            "idle",
+            "busy",
+            "recovering",
+            "unavailable"
+          ]
+        },
+        "service_instance_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "mode",
+        "ready",
+        "manifest_id",
+        "reason",
+        "runtime_state",
+        "resource_state",
+        "service_instance_id"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ready": {
+                "const": true
+              }
+            },
+            "required": [
+              "ready"
+            ]
+          },
+          "then": {
+            "properties": {
+              "manifest_id": {
+                "$ref": "#/definitions/id"
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ready": {
+                "const": false
+              }
+            },
+            "required": [
+              "ready"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "$ref": "#/definitions/errorCode"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ready": {
+                "const": true
+              }
+            },
+            "required": [
+              "ready"
+            ]
+          },
+          "then": {
+            "properties": {
+              "runtime_state": {
+                "const": "resident"
+              },
+              "service_instance_id": {
+                "$ref": "#/definitions/id"
+              },
+              "resource_state": {
+                "enum": [
+                  "idle",
+                  "busy"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "capabilities"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "source": {
+          "const": "real"
+        },
+        "sessions": {
+          "const": true
+        },
+        "isolated_sessions": {
+          "const": true
+        },
+        "reset": {
+          "const": true
+        },
+        "trace": {
+          "const": true
+        },
+        "system_prompt": {
+          "type": "boolean"
+        },
+        "inference_parameters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "temperature",
+              "max_tokens"
+            ]
+          }
+        },
+        "versions": {
+          "const": [
+            "0.1"
+          ]
+        },
+        "may_have_side_effects": {
+          "const": true
+        },
+        "runtime_architecture": {
+          "const": "shared_resident"
+        },
+        "cancellation": {
+          "const": true
+        },
+        "audio_output": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "mode",
+        "source",
+        "sessions",
+        "isolated_sessions",
+        "reset",
+        "trace",
+        "system_prompt",
+        "inference_parameters",
+        "versions",
+        "may_have_side_effects",
+        "runtime_architecture",
+        "cancellation",
+        "audio_output"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "system_prompt": {
+                "const": false
+              },
+              "inference_parameters": {
+                "const": []
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "audio_output": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "audio_output": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context_window": {
+          "type": "integer",
+          "minimum": 128,
+          "maximum": 32768
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "top_k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "top_p": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "minimum": 1e-05
+        },
+        "repeat_penalty": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "minimum": 0.01
+        }
+      }
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "manifest"
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "business_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "minLength": 40,
+          "maxLength": 40
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "weights_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "worker_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "runtime_id": {
+          "$ref": "#/definitions/id"
+        },
+        "runtime_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "prompt_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "profile_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "parameters": {
+          "$ref": "#/definitions/parameters"
+        },
+        "seed_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hw_profile_id": {
+          "$ref": "#/definitions/id"
+        },
+        "load_verified": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "manifest_id",
+        "mode",
+        "business_commit",
+        "model_id",
+        "weights_sha256",
+        "worker_sha256",
+        "runtime_id",
+        "runtime_sha256",
+        "prompt_sha256",
+        "profile_sha256",
+        "parameters",
+        "seed_id",
+        "hw_profile_id",
+        "load_verified"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "seed_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "seed_id": {
+                "$ref": "#/definitions/id"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "create_session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "create_session"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "mode",
+        "manifest_id"
+      ]
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "session"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        },
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idle_ttl_s": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "mode",
+        "manifest_id",
+        "session_id",
+        "generation",
+        "idle_ttl_s"
+      ]
+    },
+    "execute": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "execute"
+        },
+        "spec_version": {
+          "const": "0.1"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "run_id": {
+          "$ref": "#/definitions/id"
+        },
+        "case_id": {
+          "$ref": "#/definitions/id"
+        },
+        "turn_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536,
+          "allOf": [
+            {
+              "pattern": "\\S"
+            },
+            {
+              "not": {
+                "pattern": "\u0000"
+              }
+            }
+          ]
+        },
+        "config": {
+          "$ref": "#/definitions/config"
+        },
+        "remaining_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "require_isolation": {
+          "const": true
+        },
+        "require_trace": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "spec_version",
+        "mode",
+        "request_id",
+        "run_id",
+        "case_id",
+        "turn_id",
+        "session_id",
+        "generation",
+        "manifest_id",
+        "input",
+        "config",
+        "remaining_ms",
+        "require_isolation",
+        "require_trace"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "config": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "result"
+        },
+        "spec_version": {
+          "const": "0.1"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "run_id": {
+          "$ref": "#/definitions/id"
+        },
+        "case_id": {
+          "$ref": "#/definitions/id"
+        },
+        "turn_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "const": "real"
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "failed",
+            "unknown",
+            "rejected"
+          ]
+        },
+        "output": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 262144
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reply_kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "receipts",
+                "model",
+                "receipts+model",
+                "partial_error"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effects": {
+          "enum": [
+            "not_dispatched",
+            "none_observed",
+            "confirmed",
+            "unknown"
+          ]
+        },
+        "device_duration_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective_config_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective_parameters": {
+          "$ref": "#/definitions/parameters"
+        },
+        "resource_state": {
+          "$ref": "#/definitions/resource_outcome"
+        },
+        "speech": {
+          "$ref": "#/definitions/speech"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "spec_version",
+        "mode",
+        "request_id",
+        "run_id",
+        "case_id",
+        "turn_id",
+        "session_id",
+        "generation",
+        "manifest_id",
+        "source",
+        "status",
+        "output",
+        "reply_kind",
+        "effects",
+        "device_duration_ms",
+        "trace_id",
+        "error",
+        "resource_state",
+        "speech"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "output": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "type": "null"
+              },
+              "reply_kind": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "receipts",
+                      "model",
+                      "receipts+model"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "effects": {
+                "enum": [
+                  "none_observed",
+                  "confirmed"
+                ]
+              },
+              "resource_state": {
+                "const": "released"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "$ref": "#/definitions/error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "$ref": "#/definitions/error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "rejected"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "$ref": "#/definitions/error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "rejected"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "effects": {
+                "const": "not_dispatched"
+              },
+              "output": {
+                "type": "null"
+              },
+              "reply_kind": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reply_kind": {
+                "const": "partial_error"
+              }
+            },
+            "required": [
+              "reply_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "output": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reply_kind": {
+                "anyOf": [
+                  {
+                    "const": "model"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "output": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "output"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reply_kind": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reply_kind": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "reply_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "output": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "device_duration_ms": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "speech": {
+                "properties": {
+                  "status": {
+                    "const": "not_applicable"
+                  },
+                  "reason": {
+                    "const": "model_only"
+                  }
+                }
+              },
+              "effects": {
+                "enum": [
+                  "not_dispatched",
+                  "none_observed",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "output": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "status",
+              "output"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              },
+              "speech": {
+                "properties": {
+                  "status": {
+                    "const": "not_applicable"
+                  },
+                  "reason": {
+                    "const": "standby"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              },
+              "output": {
+                "type": "string"
+              },
+              "mode": {
+                "const": "business"
+              }
+            },
+            "required": [
+              "status",
+              "output",
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "speech": {
+                "properties": {
+                  "status": {
+                    "const": "completed"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "problem"
+        },
+        "code": {
+          "$ref": "#/definitions/errorCode"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "phase": {
+          "enum": [
+            "preflight",
+            "execute",
+            "normalize"
+          ]
+        },
+        "dispatch": {
+          "enum": [
+            "not_dispatched",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "code",
+        "message",
+        "phase",
+        "dispatch"
+      ]
+    },
+    "pending": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "pending"
+        },
+        "spec_version": {
+          "const": "0.1"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "run_id": {
+          "$ref": "#/definitions/id"
+        },
+        "case_id": {
+          "$ref": "#/definitions/id"
+        },
+        "turn_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        },
+        "state": {
+          "enum": [
+            "accepted",
+            "dispatched"
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "spec_version",
+        "mode",
+        "request_id",
+        "run_id",
+        "case_id",
+        "turn_id",
+        "session_id",
+        "generation",
+        "manifest_id",
+        "state"
+      ]
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "span_id": {
+          "$ref": "#/definitions/id"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "enum": [
+            "xy.turn",
+            "xy.route",
+            "xy.prompt.build",
+            "xy.llm.generate",
+            "xy.memory.read",
+            "xy.memory.propose",
+            "xy.memory.insert",
+            "xy.memory.update",
+            "xy.memory.delete",
+            "xy.light.dispatch",
+            "xy.light.spi_ack",
+            "xy.light.command.on",
+            "xy.light.command.off",
+            "xy.light.command.level",
+            "xy.light.command.delta",
+            "xy.light.command.color",
+            "xy.reply.final",
+            "xy.error",
+            "xy.tts.synthesize",
+            "xy.audio.artifact",
+            "xy.audio.playback",
+            "xy.voice.standby"
+          ]
+        },
+        "span_type": {
+          "enum": [
+            "request",
+            "router",
+            "prompt",
+            "inference",
+            "memory",
+            "tool",
+            "reply",
+            "error",
+            "speech",
+            "audio",
+            "voice"
+          ]
+        },
+        "state": {
+          "enum": [
+            "completed",
+            "failed",
+            "skipped",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "enum": [
+            "observed",
+            "missing"
+          ]
+        },
+        "detail": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "route_kind": {
+              "enum": [
+                "receipts",
+                "model",
+                "mixed"
+              ]
+            },
+            "action_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "prompt_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "history_pairs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "context_omitted": {
+              "type": "boolean"
+            },
+            "input_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "chunks": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "first_chunk_ms": {
+              "type": "number",
+              "minimum": 0
+            },
+            "sdk_tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sdk_generate_ms": {
+              "type": "number",
+              "minimum": 0
+            },
+            "read_kind": {
+              "enum": [
+                "explicit",
+                "context"
+              ]
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "outcome": {
+              "enum": [
+                "pending",
+                "stored",
+                "deleted",
+                "duplicate",
+                "stale",
+                "conflict",
+                "no_pending",
+                "not_stored",
+                "not_read",
+                "found",
+                "listed",
+                "missing",
+                "private",
+                "clarify",
+                "expired",
+                "storage_error",
+                "committed",
+                "no_change",
+                "invalid",
+                "applied",
+                "io_error",
+                "unconfirmed"
+              ]
+            },
+            "op": {
+              "enum": [
+                "on",
+                "off",
+                "level",
+                "delta",
+                "color",
+                "hold",
+                "status"
+              ]
+            },
+            "frame_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reply_kind": {
+              "enum": [
+                "receipts",
+                "model",
+                "receipts+model",
+                "partial_error"
+              ]
+            },
+            "error_code": {
+              "$ref": "#/definitions/errorCode"
+            },
+            "phase": {
+              "enum": [
+                "preflight",
+                "execute",
+                "normalize"
+              ]
+            },
+            "backend_input_verified": {
+              "type": "boolean"
+            },
+            "segment_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "backend": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "text_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "samples": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "rate_hz": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "channels": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "pcm_sha256": {
+              "$ref": "#/definitions/digest"
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "first_segment": {
+              "type": "boolean"
+            },
+            "started": {
+              "type": "boolean"
+            },
+            "returncode": {
+              "type": "integer"
+            },
+            "elapsed_ms": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reason": {
+              "enum": [
+                "user",
+                "no_speech",
+                "asr_empty"
+              ]
+            },
+            "sdk_prefill_tokens": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "span_id",
+        "parent_id",
+        "name",
+        "span_type",
+        "state",
+        "evidence",
+        "detail",
+        "started_at",
+        "duration_ms"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "evidence": {
+                "const": "missing"
+              }
+            },
+            "required": [
+              "evidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "state": {
+                "const": "unknown"
+              },
+              "detail": {
+                "maxProperties": 0
+              },
+              "started_at": {
+                "type": "null"
+              },
+              "duration_ms": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.turn"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "request"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.route"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "router"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.prompt.build"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "prompt"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.llm.generate"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "inference"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.memory.read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "memory"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.memory.propose"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "memory"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.memory.insert"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "memory"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.memory.update"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "memory"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.memory.delete"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "memory"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.dispatch"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.spi_ack"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.on"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.off"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.level"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.delta"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.color"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.reply.final"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "reply"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.error"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "error"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "request"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "router"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "route_kind": {
+                    "enum": [
+                      "receipts",
+                      "model",
+                      "mixed"
+                    ]
+                  },
+                  "action_count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "prompt"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "prompt_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "history_pairs": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "context_omitted": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "inference"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "input_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "output_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "chunks": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "first_chunk_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "sdk_tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "sdk_generate_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "backend_input_verified": {
+                    "type": "boolean"
+                  },
+                  "sdk_prefill_tokens": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "memory"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "read_kind": {
+                    "enum": [
+                      "explicit",
+                      "context"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "outcome": {
+                    "enum": [
+                      "pending",
+                      "stored",
+                      "deleted",
+                      "duplicate",
+                      "stale",
+                      "conflict",
+                      "no_pending",
+                      "not_stored",
+                      "not_read",
+                      "found",
+                      "listed",
+                      "missing",
+                      "private",
+                      "clarify",
+                      "expired",
+                      "storage_error",
+                      "committed",
+                      "no_change",
+                      "invalid",
+                      "applied",
+                      "io_error",
+                      "unconfirmed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "tool"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "on",
+                      "off",
+                      "level",
+                      "delta",
+                      "color",
+                      "hold",
+                      "status"
+                    ]
+                  },
+                  "frame_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "reply"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reply_kind": {
+                    "enum": [
+                      "receipts",
+                      "model",
+                      "receipts+model",
+                      "partial_error"
+                    ]
+                  },
+                  "output_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "span_type": {
+                "const": "error"
+              }
+            },
+            "required": [
+              "span_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "error_code": {
+                    "$ref": "#/definitions/errorCode"
+                  },
+                  "phase": {
+                    "enum": [
+                      "preflight",
+                      "execute",
+                      "normalize"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.on"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "op",
+                  "frame_bytes"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "on"
+                  },
+                  "frame_bytes": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.off"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "op",
+                  "frame_bytes"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "off"
+                  },
+                  "frame_bytes": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.level"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "op",
+                  "frame_bytes"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "level"
+                  },
+                  "frame_bytes": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.delta"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "op",
+                  "frame_bytes"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "delta"
+                  },
+                  "frame_bytes": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.command.color"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "op",
+                  "frame_bytes"
+                ],
+                "properties": {
+                  "op": {
+                    "const": "color"
+                  },
+                  "frame_bytes": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.light.spi_ack"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "op",
+                  "frame_bytes"
+                ],
+                "properties": {
+                  "op": {
+                    "enum": [
+                      "on",
+                      "off",
+                      "level",
+                      "delta",
+                      "color"
+                    ]
+                  },
+                  "frame_bytes": {
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.tts.synthesize"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "speech"
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "segment_index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "backend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "text_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "elapsed_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "error_code": {
+                    "$ref": "#/definitions/errorCode"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.tts.synthesize"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            },
+            "required": [
+              "name",
+              "state",
+              "evidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "segment_index",
+                  "backend",
+                  "text_bytes"
+                ]
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "duration_ms": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.audio.artifact"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "audio"
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "segment_index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "samples": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rate_hz": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "channels": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                  },
+                  "pcm_sha256": {
+                    "$ref": "#/definitions/digest"
+                  },
+                  "bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "first_segment": {
+                    "type": "boolean"
+                  },
+                  "error_code": {
+                    "$ref": "#/definitions/errorCode"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.audio.artifact"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            },
+            "required": [
+              "name",
+              "state",
+              "evidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "segment_index",
+                  "samples",
+                  "rate_hz",
+                  "channels",
+                  "pcm_sha256",
+                  "bytes",
+                  "first_segment"
+                ],
+                "properties": {
+                  "samples": {
+                    "minimum": 1
+                  },
+                  "bytes": {
+                    "minimum": 1
+                  }
+                }
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "duration_ms": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.audio.playback"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "audio"
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "segment_index": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "backend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "started": {
+                    "type": "boolean"
+                  },
+                  "returncode": {
+                    "type": "integer"
+                  },
+                  "elapsed_ms": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "error_code": {
+                    "$ref": "#/definitions/errorCode"
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.audio.playback"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            },
+            "required": [
+              "name",
+              "state",
+              "evidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "segment_index",
+                  "backend",
+                  "started",
+                  "returncode"
+                ],
+                "properties": {
+                  "started": {
+                    "const": true
+                  },
+                  "returncode": {
+                    "const": 0
+                  },
+                  "backend": {
+                    "const": "aplay"
+                  }
+                }
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "duration_ms": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.voice.standby"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "span_type": {
+                "const": "voice"
+              },
+              "detail": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "user",
+                      "no_speech",
+                      "asr_empty"
+                    ]
+                  }
+                },
+                "required": []
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "xy.voice.standby"
+              },
+              "state": {
+                "const": "completed"
+              },
+              "evidence": {
+                "const": "observed"
+              }
+            },
+            "required": [
+              "name",
+              "state",
+              "evidence"
+            ]
+          },
+          "then": {
+            "properties": {
+              "detail": {
+                "required": [
+                  "reason"
+                ]
+              },
+              "started_at": {
+                "type": "string"
+              },
+              "duration_ms": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "trace"
+        },
+        "spec_version": {
+          "const": "0.1"
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "run_id": {
+          "$ref": "#/definitions/id"
+        },
+        "case_id": {
+          "$ref": "#/definitions/id"
+        },
+        "turn_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        },
+        "trace_id": {
+          "$ref": "#/definitions/id"
+        },
+        "source": {
+          "const": "real"
+        },
+        "spans": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/definitions/span"
+          }
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "spec_version",
+        "mode",
+        "request_id",
+        "run_id",
+        "case_id",
+        "turn_id",
+        "session_id",
+        "generation",
+        "manifest_id",
+        "trace_id",
+        "source",
+        "spans"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "spans": {
+                "items": {
+                  "properties": {
+                    "name": {
+                      "enum": [
+                        "xy.turn",
+                        "xy.prompt.build",
+                        "xy.llm.generate",
+                        "xy.reply.final",
+                        "xy.error"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "control"
+        },
+        "control_id": {
+          "$ref": "#/definitions/id"
+        },
+        "operation": {
+          "enum": [
+            "create",
+            "reset",
+            "close",
+            "cancel"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "business",
+            "model"
+          ]
+        },
+        "state": {
+          "enum": [
+            "accepted",
+            "dispatched",
+            "completed",
+            "failed",
+            "unknown"
+          ]
+        },
+        "session": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/session"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_id": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resource_state": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/resource_outcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "control_id",
+        "operation",
+        "mode",
+        "state",
+        "session",
+        "error",
+        "request_id",
+        "resource_state"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "failed",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "$ref": "#/definitions/error"
+              },
+              "session": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "accepted",
+                  "dispatched"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "session": {
+                "type": "null"
+              },
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "error": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "completed"
+              },
+              "operation": {
+                "enum": [
+                  "create",
+                  "reset"
+                ]
+              }
+            },
+            "required": [
+              "state",
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "session": {
+                "$ref": "#/definitions/session"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "close"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "session": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              },
+              "session": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "mode",
+              "session"
+            ]
+          },
+          "then": {
+            "properties": {
+              "session": {
+                "properties": {
+                  "mode": {
+                    "const": "business"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              },
+              "session": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "mode",
+              "session"
+            ]
+          },
+          "then": {
+            "properties": {
+              "session": {
+                "properties": {
+                  "mode": {
+                    "const": "model"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "cancel"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "request_id": {
+                "$ref": "#/definitions/id"
+              },
+              "session": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "cancel"
+              },
+              "state": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "operation",
+              "state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "resource_state": {
+                "const": "released"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "create",
+                  "reset",
+                  "close"
+                ]
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          },
+          "then": {
+            "properties": {
+              "request_id": {
+                "type": "null"
+              },
+              "resource_state": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "profile"
+        },
+        "profile_id": {
+          "const": "shared-resident-v1"
+        },
+        "mode": {
+          "enum": [
+            "model",
+            "business"
+          ]
+        },
+        "execution_boundary": {
+          "enum": [
+            "voice-text-full",
+            "model-only"
+          ]
+        },
+        "shared_resources": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "llm",
+              "tts",
+              "speaker",
+              "light"
+            ]
+          }
+        },
+        "session_isolation": {
+          "const": true
+        },
+        "memory_isolation": {
+          "const": true
+        },
+        "prompt_sha256": {
+          "$ref": "#/definitions/digest"
+        },
+        "parameters": {
+          "$ref": "#/definitions/parameters"
+        },
+        "voice": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "stream": {
+                  "type": "boolean"
+                },
+                "segmentation": {
+                  "enum": [
+                    "two",
+                    "multi"
+                  ]
+                },
+                "relevant_history": {
+                  "type": "boolean"
+                },
+                "load_policy": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "tts_backend": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "private_voice": {
+                  "type": "boolean"
+                },
+                "voice_readback": {
+                  "type": "boolean"
+                },
+                "trusted": {
+                  "const": false
+                }
+              },
+              "required": [
+                "stream",
+                "segmentation",
+                "relevant_history",
+                "load_policy",
+                "tts_backend",
+                "private_voice",
+                "voice_readback",
+                "trusted"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "audio_evidence": {
+          "const": "process-only"
+        },
+        "physical_audibility": {
+          "const": "not_verified"
+        },
+        "source_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "source_sha256": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 128,
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$": {
+              "$ref": "#/definitions/digest"
+            }
+          }
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "profile_id",
+        "mode",
+        "execution_boundary",
+        "shared_resources",
+        "session_isolation",
+        "memory_isolation",
+        "prompt_sha256",
+        "parameters",
+        "voice",
+        "audio_evidence",
+        "physical_audibility",
+        "source_revision",
+        "source_sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "model"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_boundary": {
+                "const": "model-only"
+              },
+              "shared_resources": {
+                "const": [
+                  "llm"
+                ]
+              },
+              "voice": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "business"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "execution_boundary": {
+                "const": "voice-text-full"
+              },
+              "shared_resources": {
+                "minItems": 3,
+                "allOf": [
+                  {
+                    "contains": {
+                      "const": "llm"
+                    }
+                  },
+                  {
+                    "contains": {
+                      "const": "tts"
+                    }
+                  },
+                  {
+                    "contains": {
+                      "const": "speaker"
+                    }
+                  }
+                ]
+              },
+              "voice": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "stream": {
+                    "type": "boolean"
+                  },
+                  "segmentation": {
+                    "enum": [
+                      "two",
+                      "multi"
+                    ]
+                  },
+                  "relevant_history": {
+                    "type": "boolean"
+                  },
+                  "load_policy": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "tts_backend": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "private_voice": {
+                    "type": "boolean"
+                  },
+                  "voice_readback": {
+                    "type": "boolean"
+                  },
+                  "trusted": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "stream",
+                  "segmentation",
+                  "relevant_history",
+                  "load_policy",
+                  "tts_backend",
+                  "private_voice",
+                  "voice_readback",
+                  "trusted"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "resource_outcome": {
+      "enum": [
+        "released",
+        "recovering",
+        "unknown"
+      ]
+    },
+    "speech": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "not_applicable",
+            "completed",
+            "failed",
+            "unknown"
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "model_only",
+                "standby",
+                "no_output",
+                "not_dispatched"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "segments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_segments": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "audibility": {
+          "const": "not_verified"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "segments",
+        "completed_segments",
+        "audibility"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "completed"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "segments": {
+                "minimum": 1
+              },
+              "completed_segments": {
+                "minimum": 1
+              },
+              "reason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "not_applicable"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "segments": {
+                "const": 0
+              },
+              "completed_segments": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "cancel_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-eval/2"
+        },
+        "kind": {
+          "const": "cancel_request"
+        },
+        "mode": {
+          "enum": [
+            "model",
+            "business"
+          ]
+        },
+        "request_id": {
+          "$ref": "#/definitions/id"
+        },
+        "session_id": {
+          "$ref": "#/definitions/id"
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_id": {
+          "$ref": "#/definitions/id"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "mode",
+        "request_id",
+        "session_id",
+        "generation",
+        "manifest_id"
+      ]
+    }
+  }
+}

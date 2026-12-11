@@ -32,7 +32,7 @@ def test_populated_0001_upgrade(tmp_path):
     command(env,'alembic','upgrade','head')
     with closing(sqlite3.connect(path)) as db:
         for table,(cols,original) in before.items(): assert db.execute(f'SELECT {cols} FROM {table}').fetchall()==original
-        assert db.execute('PRAGMA foreign_key_check').fetchall()==[]; assert db.execute('SELECT version_num FROM alembic_version').fetchone()==('0012',)
+        assert db.execute('PRAGMA foreign_key_check').fetchall()==[]; assert db.execute('SELECT version_num FROM alembic_version').fetchone()==('0013',)
     with server(env,path) as c:
         a=API(c,{'id':'p','token':token});assert a.do('GET','/runs/r')['snapshot']==snap
         turn=a.do('GET','/case-results/cr')['turns'][0];assert (turn['output'],turn['scores'][0]['status'],turn['trace']['id'])==('example','passed','tr')

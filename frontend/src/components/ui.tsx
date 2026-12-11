@@ -1,5 +1,5 @@
 import type {ButtonHTMLAttributes,ReactNode} from 'react';import {Slot} from '@radix-ui/react-slot';import {cva} from 'class-variance-authority';import {Inbox} from 'lucide-react';import type {Item} from '../client';
-const variants=cva('btn',{variants:{variant:{primary:'primary',outline:'outline',ghost:'ghost'}},defaultVariants:{variant:'outline'}});
+const variants=cva('btn',{variants:{variant:{primary:'primary',outline:'btn-outline',ghost:'ghost'}},defaultVariants:{variant:'outline'}});
 export function Button({variant,asChild,className='',...props}:ButtonHTMLAttributes<HTMLButtonElement>&{variant?:'primary'|'outline'|'ghost',asChild?:boolean}){const C=asChild?Slot:'button';return <C className={variants({variant,className})} {...props}/>}
 export function Empty({children,action}:{children:ReactNode,action?:ReactNode}){return <div className="empty"><Inbox size={24}/><p>{children}</p>{action}</div>}
 export function Field({title,children}:{title:string,children:ReactNode}){return <label className="field"><span>{title}</span>{children}</label>}

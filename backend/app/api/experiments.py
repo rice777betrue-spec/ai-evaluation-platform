@@ -7,6 +7,7 @@ from app.api.routes import P, W, D, ok, base
 from app.repositories.scoped import add, one, rows
 from app.services import tasks as ts
 from app.services.reports import fields, report, read_snapshot
+from app.adapters.xiyue.provenance import is_product, comparison_facts
 
 router = APIRouter(prefix="/api/v1" + base, tags=["实验与评测报告"])
 Variable = Literal["model", "prompt", "inference", "business"]
@@ -79,6 +80,9 @@ def create_experiment(body: Historical, p=W, db=D):
 
 @router.post("/experiment-pairs", status_code=201)
 def pair(body: Pair, p=W, db=D):
+    from app.services.resident_connections import prepare
+    if not rows(db,m.Experiment,p.id,pair_key=body.client_key):
+        for tid in {body.a.target_id,body.b.target_id}: prepare(db,p.id,tid)
     ts.lock(db)
     sig = ts.digest(body.model_dump())
     prior = rows(
@@ -138,6 +142,10 @@ class Rerun(Body):
 
 @router.post('/experiments/{eid}/repeat',status_code=201)
 def repeat_experiment(eid:str,body:Rerun,p=W,db=D):
+    if not rows(db,m.Experiment,p.id,pair_key=body.client_key):
+        from app.services.resident_connections import prepare
+        old=one(db,m.Experiment,p.id,eid); prior_run=one(db,m.Run,p.id,old.run_id)
+        prepare(db,p.id,prior_run.target_id)
     ts.lock(db)
     e=one(db,m.Experiment,p.id,eid);r=one(db,m.Run,p.id,e.run_id)
     sig=ts.digest({'repeat_experiment':eid})
@@ -216,6 +224,15 @@ def compare_reports(ex,a,b):
     x, y = controls(a, ex[0]), controls(b, ex[1])
     var = ex[0].variable
     warnings = []
+    real_pair = all(is_product(r) for r in (a,b))
+    if real_pair:
+        try:
+            xf,yf=(comparison_facts(r, needs_generation=var in ('model','prompt','inference')) for r in (a,b))
+            x.update(xf); y.update(yf)
+        except (ValueError, KeyError, TypeError):
+            warnings.append('缺少实装制品、有效配置或对应回合的执行证据，仅供探索')
+    elif is_product(a) or is_product(b) or a['run'].get('source') != b['run'].get('source'):
+        warnings.append('评测来源不同，不可归因或合并统计')
     if ex[1].variable != var:
         warnings.append("声明的实验变量不同")
     for k in x:
@@ -234,11 +251,11 @@ def compare_reports(ex,a,b):
         warnings.append("缺少评分指标")
     if x[var] == y[var]:
         warnings.append("未观测到所选变量变化")
-    if var == "business" or any(
+    if not real_pair and (var == "business" or any(
         r["snapshot"].get("target", {}).get("capabilities", {}).get("mode")
         == "business"
         for r in (a, b)
-    ):
+    )):
         warnings.append("业务版本为声明值，未核验实际部署版本")
     if any(r["run"]["lifecycle"] not in ts.TERMINAL for r in (a, b)):
         warnings.append("任务尚未结束")
@@ -270,7 +287,11 @@ def compare_reports(ex,a,b):
         )
     if not any(row["transition"] != "other" for row in diff):
         warnings.append("没有两侧均已评分的配对用例")
+    from app.services.analytics import latency,capability_stats
     return dict(
+        timing={'left':latency(a['cases']),'right':latency(b['cases'])},
+        capabilities={'left':capability_stats(a),'right':capability_stats(b)},
+        comparable=not [w for w in warnings if w!='未观测到所选变量变化'],
         kind="comparison",
         baseline=info(ex[0]),
         candidate=info(ex[1]),
@@ -306,5 +327,6 @@ def historical_trend(baseline_id:str,p=P,db=D):
         reasons=[w for w in audit['warnings'] if w!='未观测到所选变量变化']
         scores={} if reasons else {k:dict(kind=v['kind'],number=v['version']['number'],mean=v['mean'],
             passed=v['states'].get('passed',0),valid=v['states'].get('passed',0)+v['states'].get('failed',0)) for k,v in result['metrics'].items()}
-        points.append(dict(id=eid,name=exp.name,created_at=exp.created_at,reasons=reasons,metrics=scores))
+        from app.services.analytics import latency
+        points.append(dict(id=eid,name=exp.name,created_at=exp.created_at,reasons=reasons,metrics=scores,stats=result['stats'] if not reasons else None,timing=latency(result['cases']) if not reasons else None))
     return ok(sorted(points,key=lambda x:(x['created_at'],x['id'])))

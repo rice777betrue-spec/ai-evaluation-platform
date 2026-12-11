@@ -7,7 +7,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, select, text
 from app import models as m
 from app.adapters.contract import VERSION
-from app.adapters.registry import registry
+from app.adapters.registry import registry, PRODUCT_KEYS
 from app.core.limits import QUEUE_LIMIT, MAX_CASES
 from app.repositories.scoped import add, one, rows
 from app.services.runs import capabilities
@@ -58,14 +58,36 @@ def existing(db,pid,key,signature):
 
 def enqueue(db,pid,body, *, parent=None, signature=None, legacy=False, legacy_isolation=False, commit=True):
     # Caller owns an immediate transaction for admission + selection + deduplication.
-    payload=body.model_dump(); key=payload.pop('client_key'); signature=signature or digest(payload)
+    payload=body.model_dump(); key=payload.pop('client_key')
+    if payload.get('session_mode') is None: payload.pop('session_mode',None)
+    if body.session_mode=='single' and body.previous_run_id: conflict('单轮评测不能续接旧会话')
     ensure_active(db,pid)
+    target=one(db,m.Target,pid,body.target_id)
+    if signature is None:
+        if target.adapter in PRODUCT_KEYS:
+            # Omitted values select the approved target defaults. An explicit 1000/False
+            # can mean a different operation. Deduplicate before reading a mutable binding.
+            given=body.model_fields_set
+            intent={k:v for k,v in payload.items() if k not in ('timeout_ms','require_trace') or k in given}
+            signature=digest(dict(entry='runs' if legacy else 'tasks',request=intent,legacy_isolation=legacy_isolation))
+        else:
+            signature=digest(payload)
     found=existing(db,pid,key,signature)
     if found: return found
+    from app.services.connections import connection
+    managed = connection(db,pid,target.id)
+    if managed and not managed.enabled: conflict('此评测对象已停用；请到接入管理处理。')
     if db.scalar(select(func.count()).select_from(m.Run).where(m.Run.lifecycle.in_(ACTIVE))) >= QUEUE_LIMIT:
         raise HTTPException(429,'Queue is full')
-    target=one(db,m.Target,pid,body.target_id)
-    with registry.lease(target.adapter) as adapter: caps=capabilities(adapter)
+    pinned=None; product_ledger=None
+    with registry.lease_target(pid,target.id,target.adapter) as adapter:
+        caps=capabilities(adapter)
+        if target.adapter in PRODUCT_KEYS:
+            adapter.book.available(); pinned=adapter.b.snapshot(); product_ledger=adapter.book
+            if 'timeout_ms' not in body.model_fields_set and adapter.b.suggested_timeout_ms:
+                payload['timeout_ms']=adapter.b.suggested_timeout_ms
+            if parent and one(db,m.Run,pid,parent).snapshot['target'].get('xiyue') != pinned:
+                conflict('小夜灯绑定已变化；请创建新任务，不可当作原版本复跑')
     if not legacy and caps['mode']=='business' and body.config: raise HTTPException(422,'Business configuration is immutable')
     prompt=None
     if body.prompt_version_id:
@@ -73,6 +95,8 @@ def enqueue(db,pid,body, *, parent=None, signature=None, legacy=False, legacy_is
         pv=one(db,m.PromptVersion,pid,body.prompt_version_id); prompt=dict(version_id=pv.id,prompt_id=pv.prompt_id,number=pv.number,content=pv.content)
         payload['config']={**body.config,'system_prompt':pv.content}
     metrics=[one(db,m.MetricVersion,pid,x) for x in body.metric_version_ids]
+    if pinned and ('require_trace' not in body.model_fields_set or any(v.rule.get('kind')=='behavior' or 'evidence' in v.rule.get('materials',[]) for v in metrics)):
+        payload['require_trace']=True
     rid=m.new_id(); version=None; previous=None
     if body.dataset_version_id:
         version=one(db,m.DatasetVersion,pid,body.dataset_version_id)
@@ -90,12 +114,20 @@ def enqueue(db,pid,body, *, parent=None, signature=None, legacy=False, legacy_is
     else:
         if body.previous_run_id:
             previous=one(db,m.Run,pid,body.previous_run_id)
-            if (previous.target_id!=target.id or previous.lifecycle!='completed' or previous.execution!='succeeded'
-                or previous.snapshot.get('kind')!='instant' or previous.snapshot['request']['config']!=payload['config'] or previous.snapshot.get('prompt')!=prompt):
+            if (previous.snapshot.get('request',{}).get('session_mode')=='single' or not caps['isolated_sessions']
+                or previous.target_id!=target.id or previous.lifecycle!='completed' or previous.execution!='succeeded'
+                or previous.snapshot['target'].get('xiyue')!=pinned or previous.snapshot.get('kind')!='instant' or previous.snapshot['request']['config']!=payload['config'] or previous.snapshot.get('prompt')!=prompt):
                 conflict('Conversation cannot continue with this target, state or config')
             if db.scalar(select(m.Run.id).filter_by(project_id=pid).where(m.Run.snapshot['previous'].as_string()==previous.id)):
                 conflict('This conversation turn already has a successor')
+            if product_ledger: product_ledger.require_continuation(previous.id)
         cases=[dict(id=m.new_id(),name='即时评测',turns=[body.input])]
+    if pinned:
+        from app.services.connections import admission
+        admission(db, adapter.b, cases, bool(version))
+        from app.adapters.xiyue.protocol import validate_plan
+        try: validate_plan(caps,payload['config'],cases)
+        except ValueError as exc: raise HTTPException(422,str(exc)) from None
     history=(previous.snapshot['history'] if previous else [])+[body.input] if not version else []
     if len(history)>32: conflict('Conversation limit reached')
     snap=dict(kind='batch' if version else 'instant', parent=parent, previous=previous.id if previous else None,
@@ -104,11 +136,13 @@ def enqueue(db,pid,body, *, parent=None, signature=None, legacy=False, legacy_is
               target=dict(id=target.id,name=target.name,adapter=target.adapter,capabilities=caps),
               prompt=prompt,request=payload, dataset_version_id=version.id if version else None,
               dataset_version=version.number if version else None,dataset_id=version.dataset_id if version else None,
-              cases=cases,metrics=[dict(metric_id=v.metric_id,version_id=v.id,number=v.number,rule=v.rule,judge_config=snapshot(Rule.model_validate(v.rule),settings(db,pid))) for v in metrics])
+              cases=cases,metrics=[dict(metric_id=v.metric_id,version_id=v.id,number=v.number,rule=v.rule,judge_config=scoring_config(Rule.model_validate(v.rule),settings(db,pid),bool(pinned))) for v in metrics])
+    if pinned:
+        snap['target']['xiyue']=pinned; snap['implementation_version']='DEV-004B'
     policy=settings(db,pid);snap['material_policy']={k:bool(policy.get(k)) for k in ('allow_history','allow_evidence')}
     if len(cases)==1: snap['case']=cases[0]
     if legacy:
-        snap['require_case_isolation']=legacy_isolation or len(cases[0]['turns'])>1
+        snap['require_case_isolation']=bool(pinned) or legacy_isolation or len(cases[0]['turns'])>1
         snap['request']['require_isolation']=legacy_isolation
     run=add(db,m.Run,pid,id=rid,client_key=key,request_hash=signature,lifecycle='queued',target_id=target.id,
             source=caps['source'],snapshot=snap,execution='pending',assessment='not_applicable')
@@ -119,9 +153,14 @@ def enqueue(db,pid,body, *, parent=None, signature=None, legacy=False, legacy_is
     return run
 
 
-def legacy_body(db,pid,body):
+def legacy_body(db,pid,body,request_key=None):
+    product=one(db,m.Target,pid,body.target_id).adapter in PRODUCT_KEYS
+    if product and (not request_key or not request_key.strip()):
+        raise HTTPException(422,'真实产品提交 /runs 必须提供 Idempotency-Key；重试须沿用原键。')
     c=one(db,m.TestCase,pid,body.case_id)
-    return Task(client_key=m.new_id(),dataset_version_id=c.version_id,case_ids=[c.id],**body.model_dump(exclude={'case_id','require_isolation'}))
+    excluded={'case_id','require_isolation'}
+    excluded.update({'timeout_ms','require_trace'}-body.model_fields_set)
+    return Task(client_key=request_key if product else m.new_id(),dataset_version_id=c.version_id,case_ids=[c.id],**body.model_dump(exclude=excluded))
 
 
 def transition(db,pid,rid,action):
@@ -135,6 +174,14 @@ def transition(db,pid,rid,action):
     db.commit(); return r
 
 
+def scoring_config(rule,policy,real_product):
+    # A process-level legacy mock judge grant is not a product/project grant.
+    cfg=snapshot(rule,policy)
+    if real_product and rule.kind=='ai_geval' and not policy.get('revision'):
+        cfg.update(authorized=False,model=None,port=None)
+    return cfg
+
+
 def rescore(db,pid,rid,mid):
     lock(db); run=one(db,m.Run,pid,rid)
     if run.snapshot.get('kind')!='instant' or run.lifecycle!='completed' or run.execution!='succeeded': conflict('Expected completed instant turn')
@@ -144,7 +191,7 @@ def rescore(db,pid,rid,mid):
     if len(turns)!=1 or turns[0].execution!='succeeded' or turns[0].output is None: conflict('No confirmed reply to score')
     cr,t=cases[0],turns[0]
     old=rows(db,m.MetricResult,pid,turn_result_id=t.id)
-    config=snapshot(rule,settings(db,pid))
+    config=scoring_config(rule,settings(db,pid),run.snapshot['target']['adapter'] in PRODUCT_KEYS)
     existing_entry=next((e for e in old if e.metric_version_id==mid),None)
     if existing_entry is not None:
         # Only an explicit request may retry a confirmed non-dispatch.
@@ -190,10 +237,15 @@ def repeat(db,pid,rid,body):
     if r.lifecycle not in TERMINAL or not r.snapshot.get('dataset_version_id'): conflict('Expected finished dataset task')
     results=rows(db,m.CaseResult,pid,run_id=rid); eligible=set()
     for cr in results:
+        if r.snapshot['target']['adapter'] in PRODUCT_KEYS and cr.execution in ('running','unknown'):
+            continue  # An unknown side effect is never a repeatable failed lamp operation.
         if body.selection=='safe_errors':
             if cr.execution not in ('failed','rejected'): continue
             turns=rows(db,m.TurnResult,pid,case_result_id=cr.id)
             if not turns or not all(t.error and (t.error.get('phase')=='preflight' or t.error.get('code')=='not_dispatched') for t in turns): continue
+            if r.snapshot['target']['adapter'] in PRODUCT_KEYS:
+                # Do not treat an upstream error's phase as proof that no earlier action ran.
+                if any((t.extensions or {}).get('xiyue',{}).get('effects') not in (None,'not_dispatched') for t in turns): continue
         eligible.add(cr.case_id)
     original=r.snapshot.get('cases') or [r.snapshot['case']]
     selected=[case['id'] for case in original if case['id'] in eligible]

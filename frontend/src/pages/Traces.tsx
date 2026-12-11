@@ -1,13 +1,41 @@
+import {TraceDetail} from '../components/TraceDetail';
+import './traces.css';
+import {sourceText} from '../components/Simulation';
 import {useContext,useState} from 'react';
 import {World,label,useApi,useRead} from '../client';
-import {Button,Notice,Json,Empty} from '../components/ui';
-const ms=(v:number|null)=>v==null?'未采集':(v>0&&v<0.1?`${(v*1000).toFixed(1)} μs`:`${v.toFixed(2)} ms`);
+import {Button,Notice,Empty,Field} from '../components/ui';
+import {durationText as ms,evidenceText as evidenceLabel} from '../components/runText';
 // Preserve microseconds from Python ISO timestamps; Date.parse alone truncates to ms.
-const stamp=(v:string)=>Date.parse(v)+Number('0.'+(v?.match(/\.(\d+)/)?.[1]?.slice(3)||'0'));
+
+type RequestRow = {
+  id:string; trace_id:string|null; input:string|null; turn_id:number; target:string|null;
+  duration_ms:number|null; execution:string; evidence:string; source:string;
+};
+const filterStates=['observed','unavailable','failed','succeeded','unknown','rejected'];
+function RequestTable({rows,selected,open}:{rows:RequestRow[];selected:string;open:(id:string)=>void}) {
+  return <table className="trace-table" aria-label="请求记录" role="table">
+    <thead><tr>{['问题 / 请求 ID','被测对象','轮次','耗时','运行状态','操作'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>
+    <tbody>{rows.map(row=><tr key={row.id} className={selected===row.id?'is-current':undefined}>
+      <td className="trace-question"><span className="trace-ellipsis" title={row.input??undefined}>{row.input||'输入未采集'}</span><code title={row.trace_id||row.id}>{(row.trace_id||row.id).slice(0,10)}</code></td>
+      <td className="trace-target"><span className="trace-cell-label" aria-hidden="true">被测对象</span><span className="trace-ellipsis" title={row.target??undefined}>{row.target||'未采集'}</span><small>{sourceText(row.source)}</small></td>
+      <td className="trace-turn"><span className="trace-cell-label" aria-hidden="true">轮次</span>第 {row.turn_id} 轮</td>
+      <td className="trace-time"><span className="trace-cell-label" aria-hidden="true">耗时</span>{ms(row.duration_ms)}</td>
+      <td className="trace-state"><span className="trace-cell-label" aria-hidden="true">运行状态</span>{label(row.execution)}<small>{evidenceLabel(row.evidence)}</small></td>
+      <td className="trace-action"><Button aria-current={selected===row.id?'true':undefined} onClick={()=>open(row.id)}>查看链路</Button></td>
+    </tr>)}</tbody>
+  </table>;
+}
 export default function Traces({id}:{id:string}){
- const api=useApi(),{go}=useContext(World),[node,N]=useState(''),[q,Q]=useState(''),[state,S]=useState(''),[session,H]=useState(''),[offset,O]=useState(0),[experiment,X]=useState(''),[version,V]=useState(''),[day,Y]=useState(''),ex=useRead('experiments',()=>api('/experiments'),[]);
+ const api=useApi(),{go}=useContext(World),[q,Q]=useState(''),[state,S]=useState(''),[session,H]=useState(''),[offset,O]=useState(0),[experiment,X]=useState(''),[version,V]=useState(''),[day,Y]=useState(''),ex=useRead('experiments',()=>api('/experiments'),[]);
  const qs=new URLSearchParams({q,state,session,experiment,version,day,offset:String(offset)}).toString(), list=useRead(qs,()=>api('/trace-search?'+qs),[]),detail=useRead(id,()=>api('/trace-turns/'+id),null),d=detail.data;
- const spans:any[]=d?.spans||[], timed=spans.filter(x=>Number.isFinite(stamp(x.started_at))&&x.duration_ms!=null),start=Math.min(...timed.map(x=>stamp(x.started_at))),end=Math.max(...timed.map(x=>stamp(x.started_at)+x.duration_ms));
- const active=spans.find(s=>s.id===node)||spans[0];
- const tree=(parent:string|null):React.ReactNode=>spans.filter(s=>s.parent_id===parent).map(s=><details key={s.id} open><summary>{s.name} · {s.state} · {ms(s.duration_ms)}</summary><div className="trace-branch"><p>证据：{s.evidence} · 节点未提供的输入、输出及异常不作推断</p><Button onClick={()=>N(s.id)}>检查节点 {s.name}</Button>{tree(s.span_id)}</div></details>);
- return <><p className="muted">按请求查阅真实采集记录；模拟链路以 mock 标识。</p><Notice text={list.error||detail.error||ex.error}/><section><h2>请求记录</h2><div className="actions"><input aria-label="搜索追踪" placeholder="搜索目标、回复或 ID" value={q} onChange={e=>{Q(e.target.value);O(0)}}/><select aria-label="追踪状态" value={state} onChange={e=>{S(e.target.value);O(0)}}>{['','observed','unavailable','failed','succeeded','unknown','rejected'].map(k=><option key={k} value={k}>{k||'全部状态'}</option>)}</select><select aria-label="筛选关联实验" value={experiment} onChange={e=>{X(e.target.value);O(0)}}><option value="">全部实验</option>{ex.data.map((e:any)=><option value={e.id} key={e.id}>{e.name}</option>)}</select><input aria-label="精确数据版本 ID" placeholder="数据版本 ID" value={version} onChange={e=>{V(e.target.value);O(0)}}/><label>日期（UTC） <input aria-label="追踪日期 UTC" type="date" value={day} onChange={e=>{Y(e.target.value);O(0)}}/></label>{session&&<Button onClick={()=>{H('');O(0)}}>清除会话筛选</Button>}</div>{list.data.map((t:any)=><div className="row" key={t.id}><code>{(t.trace_id||t.id).slice(0,10)}</code><span>{t.input?.slice(0,32)||'输入未采集'} · 第 {t.turn_id} 轮 · {t.source}</span><small>{t.target} · {ms(t.duration_ms)} · {label(t.execution)} / {t.evidence}</small><Button onClick={()=>go('traces/'+t.id)}>查看链路</Button></div>)}{list.loading&&!list.data.length?<p>正在读取记录…</p>:!list.error&&!list.data.length&&<Empty>无匹配记录</Empty>}<div className="actions"><Button disabled={!offset} onClick={()=>O(offset-50)}>上一页</Button><Button disabled={list.data.length<50} onClick={()=>O(offset+50)}>下一页</Button></div></section>{d&&<section><h2>请求详情 · {d.source}</h2><div className="actions"><Button onClick={()=>{H(d.session);Q('');S('');O(0)}}>同一会话</Button><Button onClick={()=>go('tasks/'+d.run_id)}>关联任务</Button><Button onClick={()=>go('report/'+d.run_id)}>关联报告</Button></div><p>{label(d.execution)} · {label(d.assessment)} · {d.evidence}</p><Json data={{输入:d.input,输出:d.output,异常:d.error}}/><h3>被测对象 · Span 树</h3>{tree(null)}{!spans.length&&<Empty>未采集节点，不能推断是否执行。</Empty>}{active&&<div className="node-card"><h3>节点详情 · {active.name}</h3><div className="columns"><div><small>输入</small><pre>{active.detail.input??'未采集'}</pre></div><div><small>输出</small><pre>{active.detail.output??'未采集'}</pre></div></div><small>状态：{active.state} · 证据：{active.evidence} · 耗时：{ms(active.duration_ms)}</small><details><summary>元数据与异常详情</summary><Json data={{span:active.span_id,parent:active.parent_id,started_at:active.started_at,...active.detail}}/></details></div>}<h3>Waterfall · 实测时间轴</h3>{spans.map(s=><div key={s.id}><small>{s.name} · {ms(s.duration_ms)}</small>{timed.includes(s)&&<div className="track"><i style={{marginLeft:`${100*(stamp(s.started_at)-start)/(end-start||1)}%`,width:`${100*s.duration_ms/(end-start||1)}%`}}/></div>}</div>)}<h3>评分与独立裁判调用</h3>{d.scores.map((s:any)=><p key={s.id}>{s.provider} · {label(s.status)} · {s.reason}{s.provider==='deepeval'&&` · 桥接进程耗时：${ms(s.duration_ms)}（非纯推理）`}</p>)}</section>}</>}
+ return <><p className="muted">按请求查阅真实采集记录；来源为 mock 的记录标为模拟数据。</p><Notice text={list.error||detail.error||ex.error}/><section className="trace-index"><h2>请求记录</h2>
+   <div className="trace-filters" role="group" aria-label="筛选请求记录">
+     <Field title="搜索"><input aria-label="搜索追踪" placeholder="问题、回复、对象或 ID" maxLength={150} value={q} onChange={e=>{Q(e.target.value);O(0)}}/></Field>
+     <Field title="状态"><select aria-label="追踪状态" value={state} onChange={e=>{S(e.target.value);O(0)}}><option value="">全部状态</option>{filterStates.map(k=><option key={k} value={k}>{['observed','unavailable'].includes(k)?evidenceLabel(k):label(k)}</option>)}</select></Field>
+     <Field title="关联实验"><select aria-label="筛选关联实验" value={experiment} onChange={e=>{X(e.target.value);O(0)}}><option value="">全部实验</option>{ex.data.map((e:any)=><option value={e.id} key={e.id}>{e.name}</option>)}</select></Field>
+     <Field title="数据版本"><input aria-label="精确数据版本 ID" placeholder="数据版本 ID" maxLength={64} value={version} onChange={e=>{V(e.target.value);O(0)}}/></Field>
+     <Field title="日期（UTC）"><input aria-label="追踪日期 UTC" type="date" value={day} onChange={e=>{Y(e.target.value);O(0)}}/></Field>
+   </div>
+   {session&&<Button onClick={()=>{H('');O(0)}}>清除会话筛选</Button>}
+   {!!list.data.length&&<RequestTable rows={list.data} selected={id} open={tid=>go('traces/'+tid)}/>}
+   {list.loading&&!list.data.length?<p>正在读取记录…</p>:!list.error&&!list.data.length&&<Empty>无匹配记录</Empty>}<div className="actions"><Button disabled={!offset} onClick={()=>O(offset-50)}>上一页</Button><Button disabled={list.data.length<50} onClick={()=>O(offset+50)}>下一页</Button></div></section>{d&&<section><h2>请求详情 · {sourceText(d.source)}</h2><div className="actions"><Button onClick={()=>{H(d.session);Q('');S('');O(0)}}>同一会话</Button><Button onClick={()=>go('tasks/'+d.run_id)}>关联任务</Button><Button onClick={()=>go('report/'+d.run_id)}>关联报告</Button></div><TraceDetail key={id} id={id}/></section>}</>}

@@ -1,0 +1,7 @@
+# Preserve the exact review-approved byte streams, including original line endings.
+/backend/app/adapters/xiyue/xy-eval-v1.schema.json -text
+/backend/tests/fixtures/xiyue/examples.json -text
+
+/backend/app/adapters/xiyue/*.json -text
+/backend/app/services/certificates/contract/* -text
+/backend/tests/fixtures/** -text

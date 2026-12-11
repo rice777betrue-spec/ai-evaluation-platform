@@ -1,0 +1,29 @@
+{
+  "release": "0.9.5",
+  "date": "2026-12-11",
+  "timezone": "Asia/Shanghai",
+  "pytest_passed": 393,
+  "subtests_passed": 3,
+  "failures": 0,
+  "errors": 0,
+  "duration_seconds": 769.15,
+  "log_sha256_raw_bytes": "3b3f889944a4b97dd8e76d067a76e9194739c8e51b405d8d7aec777589330a58",
+  "junit_sha256_raw_bytes": "41129bb554e0dcb3d44b677865c6caddd29dc3ac5a452d8251ae1811d3793a6d",
+  "build": "TypeScript + Vite passed",
+  "build_log_sha256_raw_bytes": "d615e4992a0e10a2db56c8878795c3b12be64d8be69a45e5a933adb15c67bb44",
+  "synthetic_data": true,
+  "temporary_databases": true,
+  "python_network": "loopback_only",
+  "device_requests": false,
+  "external_judge_requests": false,
+  "daily_service_changed": false,
+  "certificate_migration": "STAGED_NOT_SWITCHED",
+  "device_fixture_revision": "f8a33bde8fdcfbff52512413bcb56e975958f91a",
+  "first_attempt": {
+    "passed": 392,
+    "subtests_passed": 3,
+    "failed": 1,
+    "reason": "Version metadata was updated before the OpenAPI snapshot; synchronized snapshot and reran the full suite without weakening assertions."
+  },
+  "raw_logs": "Retained locally; public release contains aggregates and hashes, not private runtime evidence."
+}

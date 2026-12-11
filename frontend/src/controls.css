@@ -1,0 +1,115 @@
+/* Shared neutral controls. Do not use Tailwind's `outline` as a variant name. */
+:root {
+  --border-control:#dedede;
+  --border-panel:#e8e8e8;
+  --border-hover:#c7c7c7;
+  --control-height:38px;
+  --control-gap:10px;
+}
+.btn {border-color:var(--border-control);min-height:var(--control-height);line-height:var(--leading-control);vertical-align:middle;gap:6px}
+.btn:not(.primary):not(.ghost):enabled:hover {border-color:var(--border-hover);background:#f7f7f7}
+input:not([type=checkbox]):not([type=radio]),select,textarea {border-color:var(--border-control);min-width:0}
+input:not([type=checkbox]):not([type=radio]),select {min-height:var(--control-height)}
+textarea {display:block}
+select:enabled:hover {border-color:var(--border-hover)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:2px solid #777;outline-offset:2px}
+.content>div>section,.content .bench,.judge-models,.node-card {border-color:var(--border-panel)}
+.content .simulation-panel {border-color:#c7dece}
+.actions,.project-list-actions,.bench-commands {gap:var(--control-gap);align-items:center}
+.content section>.btn+.btn {margin-inline-start:var(--control-gap)}
+.content :is(.actions,.project-list-actions,.bench-commands)>.btn+.btn {margin:0}
+.row .btn {margin-inline-start:0}
+.row .btn:first-of-type {margin-inline-start:auto}
+.columns>*,.line>.field,.judge-add>* {min-width:0}
+.columns>.field {margin-block:0}
+.line>.field {flex:1 1 180px}
+.line>.btn {margin-block:0}
+.judge-add .field {margin:0}
+.judge-add {align-items:end}
+header label {display:flex;align-items:center;gap:10px;min-width:0}
+header select {margin:0}
+.bench-tools {align-items:center;gap:12px 20px;margin-block:14px}
+.bench-options,.bench-commands {display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.bench-commands {margin-inline-start:auto}
+.bench-commands .btn {min-height:var(--control-height);margin:0}
+.bench-mode {min-height:var(--control-height);align-items:stretch}
+.bench-mode span {display:flex;align-items:center;justify-content:center;height:100%;padding-block:4px}
+.bench-mode label {display:flex}
+.bench-mode input {min-height:0}
+.bench .bench-panel-heading {border-bottom-color:var(--border-panel)}
+@media(max-width:640px){
+  header label {width:100%;justify-content:flex-end}
+  header select {max-width:calc(100% - 74px)}
+  .bench-tools {align-items:stretch;gap:10px}
+  .bench-options,.bench-commands {width:100%;margin-inline-start:0}
+  .bench-commands {justify-content:flex-end}
+  .bench-commands .btn {padding-inline:9px}
+}
+@media(forced-colors:active){
+  .btn,input,select,textarea {border-color:ButtonBorder}
+  .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline-color:Highlight}
+}
+
+/* Shared layout rhythm: fields, actions and panels use the same neutral tokens. */
+:root {--field-gap:12px;--layout-gap:20px;--section-gap:16px}
+.content {overflow-wrap:anywhere}
+.btn {max-width:100%;flex-shrink:0;white-space:normal;overflow-wrap:anywhere}
+input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),select:not([multiple]):not([size]) {
+  height:var(--control-height);padding-block:7px;
+}
+textarea {max-width:100%}
+fieldset {min-inline-size:0}
+.field {min-width:0;margin-block:8px var(--field-gap)}
+.field>span {margin-bottom:6px}
+.field>:is(input,select,textarea) {max-width:100%}
+.columns {grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px var(--layout-gap)}
+.columns>.field {display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;margin:0}
+.columns>section {margin-block:0}
+.columns+.columns,.columns+.actions {margin-top:16px}
+.line {gap:var(--field-gap);align-items:flex-end}
+.line>.field {margin:0}
+.section-title {min-height:var(--control-height);gap:12px 16px;margin-bottom:12px}
+.section-title>:is(h2,p,.actions) {margin:0}
+.section-title>.btn:first-of-type {margin-inline-start:auto}
+.actions {gap:var(--control-gap);row-gap:10px}
+.actions>.btn {margin:0}
+.actions-inline {margin-block:0}
+.row {gap:10px 12px;border-color:var(--border-panel)}
+.row>:not(.btn) {min-width:0}
+.row>.actions {margin:0;margin-inline-start:auto;max-width:100%}
+.row>.actions .btn {margin:0}
+.content section>.btn+.btn {margin-block:0}
+.content>div>section {margin-block:var(--section-gap)}
+.content :is(.ctable th,.ctable td,.trace-table th,.trace-table td,.connection-item,.node-card,.ckpis>div,.numbers,.numbers>div,.evidence article,.trace-branch) {border-color:var(--border-panel)}
+.content .ctable :is(th,td) {vertical-align:middle}
+.content .ctable :is(thead,tbody) {min-width:560px}
+.ctable .actions {gap:8px;margin:0}
+.ctable .actions .btn {padding-inline:10px}
+.content .judge-add {gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;margin-block:12px}
+.judge-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.credential-files {grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;align-items:end}
+.credential-files>.field {margin:0}
+.credential-import-actions {margin-block:16px 0}
+/* File inputs contain a real button: reserve its full height, not text-input padding. */
+input[type=file] {box-sizing:border-box;height:var(--control-height);padding:4px;max-width:100%;overflow:hidden;line-height:28px}
+input[type=file]::file-selector-button {box-sizing:border-box;height:28px;padding:0 10px;margin:0 10px 0 0;vertical-align:top;border:1px solid var(--border-control);border-radius:4px;background:#f7f7f7;color:inherit;font:inherit;line-height:26px;cursor:pointer}
+input[type=file]:enabled::file-selector-button:hover {background:#efefef;border-color:var(--border-hover)}
+.judge-scroll table {min-width:420px;border-collapse:collapse;table-layout:fixed}
+.judge-scroll :is(th,td) {padding:8px;text-align:start;vertical-align:middle;overflow-wrap:anywhere;border-bottom:1px solid var(--border-panel)}
+.judge-scroll th:first-child {width:52px}
+.judge-scroll th:last-child {width:68px}
+.btn:disabled {opacity:1;color:#999;background:#fafafa;border-color:var(--border-control)}
+.btn.primary:disabled {background:#ededed;color:#929292;border-color:var(--border-control)}
+.btn.ghost:disabled {background:transparent;border-color:transparent}
+.content .bench>section+section,.bench .bench-block,.bench .bench-rules,.bench .bench-advanced,.bench section section {border-color:var(--border-panel)}
+.content .simulation-panel {border-color:#c7dece}
+@media(max-width:660px){
+  .judge-pair,.content .judge-add {grid-template-columns:minmax(0,1fr)}
+  .content .judge-add>.btn {justify-self:start}
+  .section-title {align-items:flex-start}
+  .section-title>.btn:first-of-type {margin-inline-start:0}
+}
+@media(forced-colors:active){
+  .btn:disabled,.btn.primary:disabled {color:GrayText;background:Canvas;border-color:GrayText}
+  input[type=file]::file-selector-button {border-color:ButtonBorder}
+}

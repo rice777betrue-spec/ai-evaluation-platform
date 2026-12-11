@@ -1,0 +1,22 @@
+.columns.metrics-workspace {container:metrics-workspace / inline-size; align-items:stretch; grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:0; border:1px solid var(--border-panel); border-radius:12px; margin-bottom:var(--section-gap)}
+.metrics-workspace > section {min-width:0; margin:0; padding:20px 22px; border:0}
+.metrics-workspace > section + section {position:relative}
+.metrics-workspace > section + section::before {content:"";position:absolute;inset-block:0;inset-inline-start:0;border-inline-start:1px solid var(--border-panel);pointer-events:none}
+.metric-panel-title {display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:var(--control-height,38px); margin-bottom:12px}
+.metric-panel-title h2 {margin:0}
+.metric-panel-title + .field {margin-top:0}
+.metric-library-body {height:clamp(180px,26dvh,240px);min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:8px}
+@media(forced-colors:none){.metric-library-body {scrollbar-width:thin;scrollbar-color:#c8c8c8 transparent}}
+.metric-list-note {padding:10px 0; color:#666}
+.content .metric-templates {border-top:1px solid var(--border-panel); padding:4px 0; margin:14px 0 0}
+.metrics-workspace .row:has(+ .metric-templates) {border-bottom:0}
+.content .metric-templates > summary {display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:36px; color:#555; font-size:var(--type-control)}
+.metric-templates > summary small {color:#666; font-variant-numeric:tabular-nums}
+.metric-templates > p {font-size:var(--type-caption); margin:4px 0 8px}
+.metric-template-list {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(8.2rem,100%),1fr)); gap:2px 8px}
+.metric-template-list button {min-height:32px; padding:4px 8px; border:0; border-radius:5px; background:transparent; color:#4b4b4b; font:inherit; font-size:var(--type-control); text-align:start; cursor:pointer}
+.metric-template-list button:is(:hover,:focus-visible) {background:#f3f3f2; color:#202020}
+@container metrics-workspace (max-width:559px) {
+  .metrics-workspace > section + section::before {inset-inline:0;inset-block-end:auto;border-inline-start:0;border-top:1px solid var(--border-panel)}
+}
+@media(max-width:640px){.metrics-workspace > section {padding:16px}}

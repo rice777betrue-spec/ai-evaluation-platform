@@ -1,0 +1,99 @@
+{
+  "captured_date": "2026-12-11",
+  "application": "UX-002",
+  "source": "real Chromium screenshots of temporary synthetic projects",
+  "real_device_evidence": false,
+  "unmodified_original_images": true,
+  "screenshots": [
+    {
+      "file": "bench.png",
+      "sha256": "14185ff99795781450915514d9818ea0184c4060e7527b5486a5315b99940eb7",
+      "size": 158117,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "dataset-import.png",
+      "sha256": "81ef817ac6470b0fe908bddff7048962f39625ff9ac7a8639de2c381559278ac",
+      "size": 126437,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "datasets.png",
+      "sha256": "26f1d6808ae0adcd440cf99dcf7b90b77acd09b42748d52933d2258f0c6a9884",
+      "size": 100472,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "experiments.png",
+      "sha256": "29c447d14bcdd4ba2f6dfdfcd616f539744c06c3d17da5aeb9bdab779441cb57",
+      "size": 179109,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "failures.png",
+      "sha256": "537fc455f2de462bdf1742a52f4cba8953261fc97bd6fcaee72043fb3c8f77d1",
+      "size": 138696,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "mobile-datasets.png",
+      "sha256": "a0f6c28a1247cb292f1c3e55df3debd3a50d5c70141ba28db9ec323439f8791e",
+      "size": 87692,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "overview.png",
+      "sha256": "cac4a1f23490c936ab83898a247b35b0d94f2c332b3657b31b58f6d558ce181f",
+      "size": 144375,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "trace-drawer.png",
+      "sha256": "84259abd8443fc66b7334b599e4e2caf5bb5c2e239d7160b802c98552fbf26da",
+      "size": 130797,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    },
+    {
+      "file": "trends.png",
+      "sha256": "4ae43d3099549413660864933921212ec2dcb966d8cc3a481de552f1fceaf4bf",
+      "size": 128364,
+      "chunks": [
+        "IDAT",
+        "IEND",
+        "IHDR"
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ def migrated(tmp_path):
     env = {
         **os.environ,
         "AI_EVAL_DB": str(path),
-        "PYTHONPATH": str(ROOT / "backend"),
+        "PYTHONPATH": os.pathsep.join([str(ROOT / "backend"), *([str(ROOT / "tools/offline_cert_guard")] if os.environ.get("CERT_OFFLINE_LOOPBACK_ONLY")=="1" else [])]),
         "PYTHONUTF8": "1",
     }
     command(env, "alembic", "upgrade", "head")
@@ -40,7 +40,7 @@ def migrated(tmp_path):
         tables = db.execute(
             "SELECT count(*) FROM sqlite_master WHERE type='table' AND name!='alembic_version'"
         ).fetchone()[0]
-        assert tables == 18
+        assert tables == 21
     return env, path
 
 

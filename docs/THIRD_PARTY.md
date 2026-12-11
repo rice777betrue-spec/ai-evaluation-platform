@@ -10,3 +10,6 @@
 | 设计参考 | Opik、Promptfoo 的评测产品设计及 Langfuse 的可观测性概念。未复制其宣传素材；不代表合作、认证或部署 Langfuse。DeepEval 是实际 SDK 依赖，不是设计参考。 |
 
 工程来源核对与内容检查见[发布前审查](SECURITY_REVIEW.md)。来源可追溯不等同于权利人已授权。
+## UI fonts
+
+Inter and Noto Sans SC are bundled locally at build time using the locked Fontsource packages. Both are distributed under the SIL Open Font License 1.1. Original notices: [Inter](../frontend/public/licenses/Inter-OFL.txt), [Noto Sans SC](../frontend/public/licenses/NotoSansSC-OFL.txt). No fonts from the Codex app package are redistributed.

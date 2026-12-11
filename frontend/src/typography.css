@@ -1,0 +1,24 @@
+/* All application type roles. Fontsource CSS is bundled into local, unicode-ranged WOFF2 assets. */
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/noto-sans-sc/wght.css';
+:root {
+  --font-ui: 'Inter Variable', 'Noto Sans SC Variable', 'Segoe UI', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, 'Noto Sans SC Variable', monospace;
+  --type-caption: .857143rem; --type-control: .928571rem; --type-body: 1rem;
+  --type-subheading: 1.071429rem; --type-section: 1.142857rem; --type-title: 1.714286rem; --type-kpi: 1.857143rem;
+  --weight-text: 400; --weight-medium: 500; --weight-heading: 550; --weight-strong: 600;
+  --leading-body: 1.6; --leading-control: 1.45; --leading-heading: 1.35;
+  --tracking-text: normal; --tracking-title: -.015em;
+  font: var(--weight-text) 87.5%/var(--leading-body) var(--font-ui);
+  letter-spacing: var(--tracking-text);
+}
+body, dialog, option, ::file-selector-button {font-family:var(--font-ui)}
+h1,h2,h3,h4 {font-weight:var(--weight-heading);line-height:var(--leading-heading)}
+h1 {font-size:var(--type-title);letter-spacing:var(--tracking-title)}
+h2 {font-size:var(--type-section)} h3,h4 {font-size:var(--type-subheading)}
+b,strong,.brand b {font-weight:var(--weight-strong)}
+small,nav small,caption {font-size:var(--type-caption)}
+label,button,input,textarea,select,option,summary,table {font-family:inherit}
+input,button,select,.field>span,.btn,nav button {line-height:var(--leading-control)}
+table,.numbers,.ckpis {font-variant-numeric:tabular-nums} th,legend {font-weight:var(--weight-medium)}
+pre,code,kbd,samp {font-family:var(--font-mono);line-height:var(--leading-body)}

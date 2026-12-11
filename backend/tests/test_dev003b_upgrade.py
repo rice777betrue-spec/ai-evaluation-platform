@@ -17,7 +17,7 @@ def test_populated_a_backup_only(tmp_path):
     with closing(sqlite3.connect(a)) as src, closing(sqlite3.connect(b)) as dst:
         for table, in src.execute("select name from sqlite_master where type='table' and name!='alembic_version'"):
             old=src.execute(f'select * from {table}');cols=','.join(x[0] for x in old.description);assert old.fetchall()==dst.execute(f'select {cols} from {table}').fetchall()
-        assert src.execute('select version_num from alembic_version').fetchone()==('0003',);assert dst.execute('select version_num from alembic_version').fetchone()==('0012',);assert not dst.execute('pragma foreign_key_check').fetchall()
+        assert src.execute('select version_num from alembic_version').fetchone()==('0003',);assert dst.execute('select version_num from alembic_version').fetchone()==('0013',);assert not dst.execute('pragma foreign_key_check').fetchall()
     assert sha256(a.read_bytes()).digest()==digest
 
 

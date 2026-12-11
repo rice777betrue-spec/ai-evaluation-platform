@@ -1,0 +1,608 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:xy-cert:1",
+  "oneOf": [
+    {
+      "$ref": "#/definitions/prepare"
+    },
+    {
+      "$ref": "#/definitions/commit"
+    },
+    {
+      "$ref": "#/definitions/confirm"
+    },
+    {
+      "$ref": "#/definitions/retire"
+    },
+    {
+      "$ref": "#/definitions/abort"
+    },
+    {
+      "$ref": "#/definitions/revoke"
+    },
+    {
+      "$ref": "#/definitions/status"
+    },
+    {
+      "$ref": "#/definitions/rotation"
+    },
+    {
+      "$ref": "#/definitions/proof"
+    },
+    {
+      "$ref": "#/definitions/revocation"
+    },
+    {
+      "$ref": "#/definitions/problem"
+    }
+  ],
+  "definitions": {
+    "prepare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "prepare"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "expected_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_trust_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "csr_pem": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id",
+        "slot_id",
+        "expected_generation",
+        "expected_trust_generation",
+        "csr_pem"
+      ]
+    },
+    "commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "commit"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "expected_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expected_trust_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "certificate_pem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "issuer_chain_pem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id",
+        "expected_generation",
+        "expected_trust_generation",
+        "certificate_pem",
+        "issuer_chain_pem"
+      ]
+    },
+    "confirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "confirm"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "proof_token": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id",
+        "proof_token"
+      ]
+    },
+    "retire": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "retire"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id"
+      ]
+    },
+    "abort": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "abort"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id"
+      ]
+    },
+    "revoke": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "revoke"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "command_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "enum": [
+            "compromised",
+            "operator_revoked",
+            "superseded"
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "command_id",
+        "slot_id",
+        "generation",
+        "reason"
+      ]
+    },
+    "status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "status"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slot_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "role": {
+                "enum": [
+                  "server",
+                  "model",
+                  "business",
+                  "maintenance"
+                ]
+              },
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "project_id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+                      },
+                      "target_id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+                      },
+                      "binding_id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+                      },
+                      "mode": {
+                        "enum": [
+                          "model",
+                          "business"
+                        ]
+                      },
+                      "environment": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+                      }
+                    },
+                    "required": [
+                      "project_id",
+                      "target_id",
+                      "binding_id",
+                      "mode",
+                      "environment"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "generation": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "trust_generation": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "authorization_revoked": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "slot_id",
+              "role",
+              "scope",
+              "generation",
+              "trust_generation",
+              "fingerprint",
+              "expires_at",
+              "authorization_revoked"
+            ]
+          },
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "slots"
+      ]
+    },
+    "rotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "rotation"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "state": {
+          "enum": [
+            "prepared",
+            "committing",
+            "recovering",
+            "committed",
+            "confirmed",
+            "retired",
+            "aborted",
+            "revoked"
+          ]
+        },
+        "expected_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidate_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trust_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "csr_pem": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "candidate_fingerprint": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overlap_until": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id",
+        "slot_id",
+        "state",
+        "expected_generation",
+        "candidate_generation",
+        "trust_generation",
+        "csr_pem",
+        "candidate_fingerprint",
+        "overlap_until"
+      ]
+    },
+    "proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "proof"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "rotation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "candidate_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidate_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "proof_token": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "rotation_id",
+        "slot_id",
+        "candidate_generation",
+        "candidate_fingerprint",
+        "proof_token"
+      ]
+    },
+    "revocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "revocation"
+        },
+        "deployment_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "command_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "slot_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "generation": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "const": "revoked"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "deployment_id",
+        "command_id",
+        "slot_id",
+        "generation",
+        "state"
+      ]
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wire_version": {
+          "const": "xy-cert/1"
+        },
+        "kind": {
+          "const": "problem"
+        },
+        "code": {
+          "enum": [
+            "invalid_request",
+            "not_authorized",
+            "conflict",
+            "expired",
+            "not_ready",
+            "storage_error",
+            "verification_failed",
+            "revoked",
+            "not_found"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "wire_version",
+        "kind",
+        "code",
+        "retryable"
+      ]
+    }
+  }
+}

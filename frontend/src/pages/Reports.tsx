@@ -1,3 +1,8 @@
+import FailureCapture from '../components/FailureCapture';
+import TraceDrawer from '../components/TraceDetail';
+import RuntimeStats from '../components/RuntimeStats';
+import {ReviewTurn} from '../components/HistoryReview';
+import {sourceText} from "../components/Simulation";
 import { useContext, useState } from "react";
 import { World, useApi, useRead, useAction, label } from "../client";
 import { Button, Empty, Json, Notice } from "../components/ui";
@@ -12,7 +17,7 @@ export function Toolbar({ path }: { path: string }) {
     const r = await fetch(
       `/api/v1/projects/${project!.id}${path}/export/${fmt}`,
       {
-        headers: { Authorization: "Bearer " + project!.token },
+        headers: project!.token ? { Authorization: "Bearer " + project!.token } : {},
         cache: "no-store",
         redirect: "error",
       },
@@ -58,20 +63,24 @@ export function Toolbar({ path }: { path: string }) {
     </section>
   );
 }
-export function Evidence({ c }: { c: any }) {
-  const { go } = useContext(World);
+export function Evidence({ c, snapshot }: { c: any; snapshot: { kind?: string; history?: string[] } }) {
+  const [traceId,TraceId]=useState('');
   if (!c) return <Empty>此侧没有匹配结果</Empty>;
+  // The worker numbers instant turns by conversation history, batch turns by case.
+  // Use the plan, not the first returned row: a planned turn may have no evidence.
+  const firstTurn = snapshot.kind === "instant" ? (c.plan?.turns?.length===snapshot.history?.length?1:Math.max(1, snapshot.history?.length ?? 0)) : 1;
   return (
-    <div className="evidence">
+    <div className="evidence">{traceId&&<TraceDrawer id={traceId} onClose={()=>TraceId('')}/>}
       <p>
         {label(c.execution)} · {label(c.assessment)}
       </p>
       {(c.plan?.turns || []).map((q: string, i: number) => {
-        const t = c.turns.find((x: any) => x.turn_id === i + 1);
+        const turnId = firstTurn + i;
+        const t = c.turns.find((x: any) => x.turn_id === turnId);
         return (
           <article key={i}>
             <b>
-              第 {i + 1} 轮 · {q}
+              第 {turnId} 轮 · {q}
             </b>
             <p>预期：{c.plan.references?.[i] ?? "未提供"}</p>
             <p>实际：{t?.output ?? "无回复证据"}</p>
@@ -83,9 +92,10 @@ export function Evidence({ c }: { c: any }) {
                 {s.reason}
               </p>
             ))}
+            {t && <><RuntimeStats spans={t.trace?.spans||[]} turn={t}/><ReviewTurn turn={t}/></>}
             {t && (
-              <Button onClick={() => go("traces/" + t.id)}>
-                查看第 {i + 1} 轮链路
+              <Button onClick={() => TraceId(t.id)}>
+                查看第 {turnId} 轮链路
               </Button>
             )}
           </article>
@@ -149,7 +159,7 @@ export function TaskReport({ id }: { id: string }) {
         <p className="muted">
           基于执行时的配置与逐轮记录 · 不将执行异常计为质量失败
         </p>
-        <Button onClick={() => R(rev + 1)}>刷新报告</Button>
+        <div className="actions"><Button onClick={() => go("reports")}>返回报告列表</Button><Button onClick={() => R(rev + 1)}>刷新报告</Button></div>
       </div>
       <Notice text={q.error || a.message} />
       {d && (
@@ -158,10 +168,13 @@ export function TaskReport({ id }: { id: string }) {
             {d.snapshot.target?.name || "历史对象"} · {label(d.run.lifecycle)}
           </h2>
           <p className="muted">
-            {d.run.source} / {id} · 数据集 v
-            {d.snapshot.dataset_version ?? "未知"} · 执行引擎{" "}
+            {sourceText(d.run.source)} / {id} · {d.snapshot.kind === "instant" ? "即时评测" : `数据集 v${d.snapshot.dataset_version ?? "未知"}`} · 执行引擎{" "}
             {d.snapshot.implementation_version ?? "未知"}
           </p>
+          {d.snapshot.target?.xiyue && <details><summary>本次小夜灯使用的版本</summary>
+            <p>模型：{d.snapshot.target.xiyue.manifest.model_id} · 清单：{d.snapshot.target.xiyue.manifest.manifest_id} · 绑定修订：{d.snapshot.target.xiyue.revision}</p>
+            <p>模型权重 SHA-256：<code>{d.snapshot.target.xiyue.manifest.weights_sha256}</code></p>
+          </details>}
           <Cards
             items={[
               ["有效通过率", pct(d.stats.pass_rate)],
@@ -210,20 +223,8 @@ export function TaskReport({ id }: { id: string }) {
                 <summary>
                   {c.plan.name || c.id}　·　{label(c.assessment)}
                 </summary>
-                <Evidence c={c} />
-                {c.execution === "succeeded" && c.assessment === "failed" && (
-                  <Button
-                    disabled={a.busy}
-                    onClick={() =>
-                      a.act(async () => {
-                        const f = await api("/failures", { result_id: c.id });
-                        go("failures/" + f.id);
-                      })
-                    }
-                  >
-                    生成失败案例
-                  </Button>
-                )}
+                <Evidence c={c} snapshot={d.snapshot} />
+                <FailureCapture resultId={c.id} assessment={c.assessment} execution={c.execution} terminal={['completed','failed','stopped','interrupted'].includes(d.run.lifecycle)}/>
               </details>
             ))}
           </section>

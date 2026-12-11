@@ -1,3 +1,5 @@
+import ComparisonCharts from '../components/ComparisonCharts';
+import Trends from '../components/Trends';
 import { useContext, useState } from "react";
 import {
   World,
@@ -289,11 +291,11 @@ export function Experiments() {
                   <td>
                     {pct(x.stats.pass_rate)} / {pct(x.stats.coverage)}
                   </td>
-                  <td>
+                  <td><div className="actions actions-inline">
                     <Button disabled={a.busy} onClick={()=>confirm('使用此实验的数据、目标、指标和参数创建新任务？裁判权限按当前配置重新检查。')&&a.act(async()=>{await submit(`/experiments/${x.id}/repeat`,{});R(rev+1)},'已提交新的复跑实验')}>复跑实验</Button>
                     <Button onClick={() => go("report/" + x.run_id)}>
                       任务报告
-                    </Button>
+                    </Button></div>
                   </td>
                 </tr>
               ))}
@@ -311,6 +313,7 @@ export function Experiments() {
           </Button>
         </div>
       </section>
+      <Trends/>
     </>
   );
 }
@@ -319,6 +322,8 @@ export function Compare({ l, r }: { l: string; r: string }) {
     { go } = useContext(World),
     [rev, R] = useState(0),
     [filter, F] = useState(""),
+    [metricFilter,MetricFilter]=useState(""),
+    [categoryFilter,CategoryFilter]=useState(""),
     q = useRead(
       l && r ? l + r : "",
       () => api(`/comparisons/${l}/${r}`),
@@ -371,6 +376,7 @@ export function Compare({ l, r }: { l: string; r: string }) {
             </div>
             <Json data={{ 基线: d.left.snapshot, 候选: d.right.snapshot }} />
           </details>
+          <ComparisonCharts d={d} onMetric={id=>{MetricFilter(id);CategoryFilter('')}} onCategory={id=>{CategoryFilter(id);MetricFilter('')}}/>
           <div className="columns">
             {[d.left, d.right].map((v: any, i: number) => (
               <section key={i}>
@@ -396,10 +402,12 @@ export function Compare({ l, r }: { l: string; r: string }) {
                 ))}
               </select>
             </div>
+            {(metricFilter||categoryFilter)&&<p>当前筛选：{categoryFilter||metricFilter}<Button onClick={()=>{MetricFilter('');CategoryFilter('')}}>清除指标筛选</Button></p>}
             {d.rows
+              .filter((v:any)=>(!categoryFilter||(v.left?.plan.category||'未分类')===categoryFilter||(v.right?.plan.category||'未分类')===categoryFilter)&&(!metricFilter||[v.left,v.right].some(c=>c?.turns.some((t:any)=>t.scores.some((s:any)=>s.metric_version_id===metricFilter)))))
               .filter((v: any) => !filter || v.transition === filter)
               .map((v: any) => (
-                <details key={v.key}>
+                <details key={v.key} open={metricFilter||categoryFilter?true:undefined}>
                   <summary>
                     {v.left?.plan.name || v.right?.plan.name || v.key}　·　
                     {changes[v.transition]}{" "}
@@ -415,8 +423,8 @@ export function Compare({ l, r }: { l: string; r: string }) {
                         .join(" → ")}
                   </summary>
                   <div className="columns">
-                    <Evidence c={v.left} />
-                    <Evidence c={v.right} />
+                    <Evidence c={v.left} snapshot={d.left.snapshot} />
+                    <Evidence c={v.right} snapshot={d.right.snapshot} />
                   </div>
                 </details>
               ))}

@@ -15,3 +15,15 @@ __pycache__/
 *.pem
 *.key
 *.zip
+
+frontend/dist-pre002b-ui-imp/
+*.credentials/
+frontend/dist-ux-project-memory/
+
+# Release excludes every local bundle, credential and test dependency tree.
+/frontend/dist*/
+/.offline-deps/
+/evidence/
+*.pfx
+*.p12
+*.csr

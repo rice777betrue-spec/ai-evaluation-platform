@@ -43,7 +43,7 @@ def test_copy_0007(tmp_path):
             assert old_rows.fetchall()==dst.execute(f'select {columns} from {t}').fetchall()
         assert dst.execute('select profile from projects').fetchall()==[(None,)]
         assert dst.execute("select version_num from alembic_version").fetchone() == (
-            "0012",
+            "0013",
         )
         assert not dst.execute("pragma foreign_key_check").fetchall()
     assert hashlib.sha256(old.read_bytes()).digest() == digest

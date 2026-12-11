@@ -17,9 +17,9 @@ def test_judge_ui_requires_permission_and_tests_model(migrated):
         try:
             with server(dict(env,AI_EVAL_JUDGE_ORIGINS=origin),path) as c,sync_playwright() as pw:
                 a=API(c);p=pw.chromium.launch(executable_path=os.getenv('AI_EVAL_BROWSER')).new_page();p.goto(str(c.base_url).rstrip('/')+'/#projects');f=lambda s:p.get_by_label(s,exact=True);b=lambda s:p.get_by_role('button',name=s,exact=True)
-                f('已有项目令牌').fill(a.project['token']);b('重新授权').click();f('裁判服务地址').fill(origin);f('裁判模型名称').fill('fixture');b('保存裁判配置').click();expect(p.get_by_text('配置版本 1')).to_be_visible();expect(b('检测已保存连接')).to_be_disabled();assert not seen
-                f('授权调用裁判').check();b('保存裁判配置').click();expect(b('检测已保存连接')).to_be_enabled();b('检测已保存连接').click();expect(p.get_by_text('已验证服务与模型')).to_be_visible();assert seen==['/v1/models']
-                f('授权调用裁判').uncheck();b('保存裁判配置').click();expect(p.get_by_text('配置版本 3',exact=True)).to_be_visible();expect(b('检测已保存连接')).to_be_disabled();assert not a.do('GET','/judge-settings')['authorized']
+                f('已有项目令牌').fill(a.project['token']);b('重新授权').click();expect(p.get_by_text('已授权',exact=True)).to_be_visible();b('模型配置').click();f('API 请求地址').fill(origin);f('默认模型').fill('fixture');b('保存模型配置').click();expect(p.get_by_text('配置版本 1')).to_be_visible();expect(b('测试连接')).to_be_disabled();assert not seen
+                f('允许本项目用此模型评分').check();b('保存模型配置').click();expect(b('测试连接')).to_be_enabled();b('测试连接').click();expect(p.get_by_text('已验证服务与模型')).to_be_visible();assert seen==['/v1/models']
+                f('允许本项目用此模型评分').uncheck();b('保存模型配置').click();expect(p.get_by_text('配置版本 3',exact=True)).to_be_visible();expect(b('测试连接')).to_be_disabled();assert not a.do('GET','/judge-settings')['authorized']
         finally:stub.shutdown();th.join()
 
 

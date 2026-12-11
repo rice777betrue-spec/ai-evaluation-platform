@@ -4,7 +4,7 @@
 
 <p align="center">Evaluate LLMs, agents, and AI applications with rules and model judges. Trace each response, compare experiments and prompt versions, and turn failures into regression tests.</p>
 
-<p align="center"><a href="https://github.com/rice777betrue-spec/ai-evaluation-platform/releases/tag/v0.9.0"><img src="docs/assets/version.svg" alt="Version: v0.9.0"></a> <a href="#stack-and-repository"><img src="docs/assets/stack.svg" alt="Stack: FastAPI + React"></a> <a href="docs/ACCEPTANCE.md"><img src="docs/assets/tests.svg" alt="Tests: 78 passed + 3 subtests"></a></p>
+<p align="center"><a href="https://github.com/rice777betrue-spec/ai-evaluation-platform/releases/tag/v0.9.5"><img src="docs/assets/version.svg" alt="Version: v0.9.5"></a> <a href="#stack-and-repository"><img src="docs/assets/stack.svg" alt="Stack: FastAPI + React"></a> <a href="docs/ACCEPTANCE_v0.9.5.md"><img src="docs/assets/tests.svg" alt="Tests: 393 passed + 3 subtests"></a></p>
 
 <p align="center"><a href="README.md">中文文档</a> · <a href="README_EN.md">English</a> · <a href="#quick-start">Quick start</a> · <a href="docs/openapi.json">API docs</a></p>
 
@@ -12,55 +12,68 @@
 
 <p align="center"><a href="#intro">Introduction</a> · <a href="#features">Features</a> · <a href="#screens">Product gallery</a> · <a href="#architecture">Architecture</a> · <a href="#deployment">Deployment</a> · <a href="#roadmap">Roadmap</a></p>
 
-![Experiment comparison: baseline and candidate results on the same dataset](docs/assets/screens/04-experiments.png)
+![v0.9.5: consecutive independent turns, scoring and trace actions](docs/assets/screens/v0.9.5/bench.png)
+
+<p align="center">Current UI, synthetic isolated data — not a Xiyue quality or performance benchmark.</p>
 
 <a id="intro"></a>
+
+> **v0.9.5 · December 11, 2026:** model/business evaluation, web onboarding, and UX-002 improvements to conversations, trace drawers, imports, failures, overview and comparison. [Release notes](docs/RELEASE_v0.9.5.md) · [Current guide (Chinese)](docs/GUIDE_v0.9.5.md).
 
 ## Why this platform?
 
 When a reply regresses, was it a model change, a different prompt, or missing judge evidence? Follow the report back to the reply, score rationale and trace, then preserve the failing input in a new regression dataset.
 
-**Acceptance boundary:** verified locally with synthetic targets, including a 200-case batch totaling 209 turns. This is execution coverage, not throughput or model accuracy. Real-product onboarding, judge calibration and production deployment remain unverified.
+**Validation boundary:** real-product adapters, mTLS onboarding and stored real-result inspection are implemented. Automated regression uses isolated databases, synthetic targets and loopback services; it is not real-model accuracy, physical audibility or complete hardware acceptance. Certificate-renewal candidate code is included, but its initial trust migration has not completed and deployed automatic renewal is not claimed.
 
 <a id="features"></a>
 
-## Nine core pages
+## Core workflow
 
-Five centers, nine pages. Prompt management lives in project configuration; failures and reports share an entry point.
+One evaluation engine supports projects, connections, interactive runs, datasets, reports and regression.
 
 | Page | What you can do |
 |---|---|
-| Overview | Inspect pass rate alongside coverage; incompatible observations stay separate. |
-| Workbench | Debug or score a conversation, continue its session, then save it as a case. |
-| Tasks | Queue published versions, pause at case boundaries and retry eligible errors. |
-| Experiments | Pair experiments, switch baseline and inspect case-level changes. |
-| Datasets | Review candidates, edit preconditions and turn references, publish a new version. |
-| Metrics | Trial a rule or rubric; keep drafts separate from published versions. |
-| Traces | Follow a task to its reply and inspect only the spans actually captured. |
-| Reports and failures | Export PDF, Excel or JSON; separate hypotheses from verified causes and rerun manually. |
-| Projects and models | Set project defaults, version test prompts and explicitly authorize judge use. |
+| Model / business evaluation | Independent single-turn questions or a continuous multi-turn session; score, inspect and save each turn. |
+| Projects / connections | Create and switch projects, configure targets, adapters and mTLS credentials separately from AI judge settings. |
+| Batch evaluation | Run published datasets and metrics, inspect queue progress and individual results. |
+| Datasets | Import XLSX, CSV, JSON, JSONL or eval-cases-v1 with mapping, preview, validation and duplicate detection; preserve historical versions. |
+| Metrics / prompts | Version rules, DeepEval rubrics and supported prompt settings. Unsupported capabilities are not invented. |
+| Traces / reports | Inspect per-turn drawers, Waterfall, evidence, scores and actual versions; export reports. |
+| Failures | Separate automated failures from manual flags; preserve context and supply correct expectations before regression. |
+| Overview | Separate business, model and mock statistics; inspect pass rate, coverage, latency, tasks and trends. |
+| Comparison | Compare A/B metrics and collected latency, chart comparable history and filter case-level changes. |
 
 <a id="screens"></a>
 
 ## Product gallery
 
-**Two-turn evaluation**
+Real browser captures of the current application using **synthetic isolated projects**. No production conversations or credentials are published. Missing evidence remains explicitly unavailable.
 
-![Two-turn evaluation](docs/assets/screens/02-bench.png)
+**Per-turn trace and scoring drawer**
 
-**Baseline and candidate on the same dataset**
+![Trace drawer showing honest missing-node state](docs/assets/screens/v0.9.5/trace-drawer.png)
 
-![Baseline and candidate on the same dataset](docs/assets/screens/04-experiments.png)
+**Drag, map, preview, then import**
 
-**Per-turn evidence**
+![Dataset import and mapping](docs/assets/screens/v0.9.5/dataset-import.png)
 
-![Per-turn evidence](docs/assets/screens/07-traces.png)
+<details>
+<summary><b>More: comparison, overview, datasets and regression</b></summary>
 
-**Verified fix with original failure retained**
+![A/B metrics and latency](docs/assets/screens/v0.9.5/experiments.png)
 
-![Verified fix with original failure retained](docs/assets/screens/08b-fixed.png)
+![Source-specific overview](docs/assets/screens/v0.9.5/overview.png)
 
-[All screenshots](docs/assets/screens/) · [Illustrated user guide (Chinese)](docs/GUIDE_ZH.md)
+![Comparable historical trends](docs/assets/screens/v0.9.5/trends.png)
+
+![Immutable dataset versions](docs/assets/screens/v0.9.5/datasets.png)
+
+![Failure capture with preceding turns](docs/assets/screens/v0.9.5/failures.png)
+
+</details>
+
+[All v0.9.5 screenshots](docs/assets/screens/v0.9.5/) · [Current guide (Chinese)](docs/GUIDE_v0.9.5.md)
 
 <a id="architecture"></a>
 
@@ -84,9 +97,11 @@ The API and worker share a versioned store. Closing a browser tab does not cance
 
 ## Adapter contract
 
-`get_capabilities()` declares mode, session, reset and tracing support; `execute()` consumes a normalized request. Direct-model targets may accept supported prompts and inference settings; business targets reject overrides. Three local mock adapters ship here. An adapter contract is not a production integration.
+`get_capabilities()` declares mode, session, reset and tracing support; `execute()` consumes a normalized request. Direct-model targets may accept supported prompts and inference settings; business targets reject overrides. Real `xiyue.model` and `xiyue.business` adapters support historical `xy-eval/1` and resident-service `xy-eval/2`; three explicitly labeled local mock adapters remain available.
 
-[Adapter contract](backend/app/adapters/contract.py)
+The v2 path uses the normal resident product service, not a second model instance. Initial scope/identity setup is reusable; daily evaluation requires no manual window, question whitelist or manifest import. Busy handling, memory isolation and unknown-result reconciliation remain enforced. A playback-process receipt is not proof of physical audibility.
+
+[Adapter contract](backend/app/adapters/contract.py) · [Resident protocol](docs/RESIDENT-EVAL/xy-eval-v2.md) · [Renewal candidate status](docs/CERTIFICATES.md)
 
 <a id="scoring"></a>
 
@@ -158,15 +173,14 @@ Open `http://127.0.0.1:8109/#projects` and choose **体验 A/B 对比与回归**
 
 ## Installation and deployment
 
-The launcher migrates an isolated database, binds to loopback and disables external judging. Use `-Port` to select another unused port. For the full protocol/browser suite install the isolated judge environment and Chromium/Edge; set `AI_EVAL_BROWSER` to its executable if necessary:
+The launcher migrates an isolated database, binds to loopback and disables external judging. Use `-Port` to select another unused port. Run tests in a separate checkout. With a locally installed Chromium/Edge, start with the UX-002 subset:
 
 ```powershell
-python -m venv artifacts/judge-env
-.\artifacts\judge-env\Scripts\python.exe -m pip install -r docs/deepeval.lock
-.\scripts\test.ps1
+$env:UX002_BROWSER='C:\Program Files\Google\Chrome\Application\chrome.exe'
+.\.venv\Scripts\python.exe tools/run_ux002_offline_tests.py backend/tests/test_ux002.py backend/tests/test_ux002_browser.py
 ```
 
-Use SQLite’s online backup and restore to a new file before migration. Never overwrite an active database. See [operations and API](docs/OPERATIONS.md).
+The full historical suite additionally needs the separate DeepEval environment; cross-end renewal tests require the frozen device candidate and its test dependencies. The subset above is not the full reported test count. Use SQLite’s online backup and restore to a new file before migration. Never overwrite an active database. See [operations and reproduction](docs/OPERATIONS.md).
 
 <a id="stack"></a>
 
@@ -185,9 +199,9 @@ docs/               OpenAPI, guide, assets, acceptance and notices
 
 ## Roadmap
 
-Delivered: local five-center workspace, nine pages, hybrid scoring, case-level comparison, manual regression and version protection.
+Delivered: separate model/business pages, web onboarding, hybrid scoring, trace drawers, multi-format imports, context-preserving regression, source-specific overview and comparable experiment charts.
 
-Validation backlog, not release commitments: isolated real targets, judge agreement against human labels, and server deployment/operations.
+Further validation: user-driven real-business workflows, physical audio/hardware behavior and judge calibration. Initial certificate-renewal migration remains separate and incomplete; publishing this source does not activate it or run model requests.
 
 <a id="credits"></a>
 
@@ -197,4 +211,4 @@ Validation backlog, not release commitments: isolated real targets, judge agreem
 
 DeepEval is a runtime dependency of hybrid evaluation. Langfuse informed observability design; its SDK is neither deployed nor integrated. Opik and Promptfoo are product and evaluation design references, not services required by this release. See [third-party notices](docs/THIRD_PARTY.md). No open-source license is granted for this project.
 
-[Acceptance results](docs/ACCEPTANCE.md)
+[v0.9.5 acceptance results](docs/ACCEPTANCE_v0.9.5.md) · [Change notes](CODEX_CHANGELOG.md)

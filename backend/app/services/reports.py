@@ -5,6 +5,7 @@ from sqlalchemy import select, text
 from app import models as m
 from app.repositories.scoped import one, rows
 from app.services.tasks import stats
+from app.adapters.xiyue.provenance import REPORT_FIELDS
 
 
 def fields(obj, keys):
@@ -66,7 +67,7 @@ def report(db, pid, rid):
             )
         )
     for t in scoped(m.TraceRow, m.TraceRow.turn_result_id, turn_ids):
-        traces[t.turn_result_id] = dict(id=t.id, spans=spans[t.id])
+        traces[t.turn_result_id] = dict(id=t.id, adapter_trace_id=t.adapter_trace_id, spans=spans[t.id])
     for t in db.scalars(
         select(m.TurnResult)
         .filter_by(project_id=pid)
@@ -78,6 +79,8 @@ def report(db, pid, rid):
                 **fields(
                     t, "id turn_id execution output source evidence duration_ms error"
                 ),
+                **({"extensions": {"xiyue": {k: v for k,v in t.extensions["xiyue"].items() if k in REPORT_FIELDS}}}
+                   if isinstance((t.extensions or {}).get("xiyue"), dict) else {}),
                 scores=scores[t.id],
                 trace=traces.get(t.id),
             )

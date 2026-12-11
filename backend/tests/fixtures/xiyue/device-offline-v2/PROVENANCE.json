@@ -1,0 +1,15 @@
+{
+  "notice": "Offline cross-end fixtures only. Native/model doubles; source=real is a wire literal, never real-device evidence. Do not import into production reports.",
+  "files": [
+    {
+      "name": "OFFLINE-model.json",
+      "source": "E:\\codexrk3588小夜灯\\live-business-eval\\evidence\\live-v2-offline\\OFFLINE-model.json",
+      "sha256": "9f431e2fe6f6718dcbf62606e4d6608d180f2b0ac25a925944bb4be795db7ea4"
+    },
+    {
+      "name": "OFFLINE-business.json",
+      "source": "E:\\codexrk3588小夜灯\\live-business-eval\\evidence\\live-v2-offline\\OFFLINE-business.json",
+      "sha256": "4f9c4937fbe70fcfff0edafa0f1bf383ce77eb78d61f4ce083f7e28f229c04e8"
+    }
+  ]
+}

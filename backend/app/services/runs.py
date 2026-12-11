@@ -11,7 +11,7 @@ from app.adapters.contract import (
     VERSION,
 )
 from app.adapters.validation import check_caps
-from app.adapters.registry import registry
+from app.adapters.registry import registry, PRODUCT_KEYS
 from app.adapters.runner import AdapterRunner
 from app.evaluation.providers import evaluate, snapshot as judge_snapshot
 from app.evaluation.rules import aggregate
@@ -114,7 +114,11 @@ def execute(db, pid, body):
     metrics = [one(db, m.MetricVersion, pid, k) for k in body.metric_version_ids]
     scores = []
     execution = Status.OK
-    with registry.lease(target.adapter) as adapter:
+    if target.adapter in PRODUCT_KEYS:
+        # This obsolete synchronous helper lacks a durable dispatch plan. HTTP /runs
+        # already submits to the normal, explicitly isolated task worker.
+        raise CapabilityError('真实产品只能经隔离的任务调度器调用')
+    with registry.lease_target(pid,target.id,target.adapter) as adapter:
         caps = capabilities(adapter)
         runner = AdapterRunner(adapter)
         snapshot = {

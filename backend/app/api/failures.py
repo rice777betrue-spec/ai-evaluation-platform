@@ -15,6 +15,8 @@ from app.core.limits import MAX_CASES
 
 class Capture(Body):
     result_id: Id
+    source: Literal["scoring", "manual"] = "scoring"
+    reason: str = Field("", max_length=2000)
 
 
 class Update(Body):
@@ -44,6 +46,8 @@ def info(f):
         ),
         name=f.original["case"]["plan"].get("name") or "未命名用例",
         run_id=f.original["run_id"],
+        source=f.original.get("capture",{}).get("source","scoring"),
+        reason=f.original.get("capture",{}).get("reason",""),
     )
 
 
@@ -67,13 +71,24 @@ def capture(body: Capture, p=W, db=D):
     if old:
         return ok(info(old[0]))
     r = report(db, p.id, c.run_id)
-    if (
-        r["run"]["lifecycle"] not in ts.TERMINAL
-        or c.execution != "succeeded"
-        or c.assessment != "failed"
-    ):
-        ts.conflict("仅可从已结束任务中的明确质量失败生成案例")
-    case = next(x for x in r["cases"] if x["id"] == c.id)
+    if r['run']['lifecycle'] not in ts.TERMINAL:
+        ts.conflict('请先等待任务结束')
+    if body.source=='scoring' and (c.execution!='succeeded' or c.assessment!='failed'):
+        ts.conflict('自动评分失败仅适用于已有明确失败评分；其他问题请人工标记')
+    if body.source=='manual' and not body.reason.strip():
+        ts.conflict('人工标记需要填写问题原因，不会改变原评分')
+    case = next(x for x in r['cases'] if x['id']==c.id)
+    context=[]
+    if r['snapshot'].get('kind')=='instant':
+        # Inputs and real replies are frozen as evidence, never turned into expected answers.
+        cursor=r; seen=set()
+        while cursor['run']['id'] not in seen:
+            seen.add(cursor['run']['id'])
+            context.insert(0,dict(run_id=cursor['run']['id'],input=cursor['snapshot']['request'].get('input'),turns=cursor['cases'][0]['turns']))
+            previous=cursor['snapshot'].get('previous')
+            if not previous: break
+            cursor=report(db,p.id,previous)
+        case=dict(case,turns=[t for point in context for t in point['turns']],plan={**case['plan'],'turns':r['snapshot']['history'],'references':[None]*len(r['snapshot']['history'])})
     snap = {k: v for k, v in r["snapshot"].items() if k not in ("case", "cases")}
     f = add(
         db,
@@ -84,7 +99,7 @@ def capture(body: Capture, p=W, db=D):
         verified_cause="",
         hypothesis="",
         verification="",
-        original=dict(run_id=c.run_id, snapshot=snap, case=case),
+        original=dict(run_id=c.run_id, snapshot=snap, case=case, context=context, capture={'source':body.source,'reason':body.reason.strip()}),
     )
     db.commit()
     return ok(info(f))
@@ -156,7 +171,7 @@ def publish(fid: str, body: PublishRegression, p=W, db=D):
     if n != body.base_number:
         ts.conflict("数据集版本已变化，请刷新")
     old = rows(db, m.TestCase, p.id, version_id=versions[0].id) if versions else []
-    plan = f.original["case"]["plan"]
+    plan = f.original.get("regression_plan") or f.original["case"]["plan"]
     if not plan.get("turns") or len(old) >= MAX_CASES:
         ts.conflict("缺少可回放的输入，或超过数据集上限")
     v = add(db, m.DatasetVersion, p.id, dataset_id=body.dataset_id, number=n + 1)
@@ -206,6 +221,8 @@ def regress(fid: str, body: RunRegression, p=W, db=D):
         for s in t["scores"]
         if s["metric_version_id"] not in metric_ids
     ]
+    curated=(f.original.get('regression_plan') or {}).get('spec') or {}
+    if curated.get('metric_version_ids'): metric_ids=curated['metric_version_ids']
     metric_ids = list(dict.fromkeys(metric_ids))
     if not metric_ids:
         ts.conflict("无可追溯的评分版本")
@@ -233,3 +250,15 @@ def regress(fid: str, body: RunRegression, p=W, db=D):
     f.state = "verifying"
     db.commit()
     return ok(dict(run_id=run.id))
+
+
+from app.schemas import CaseIn
+@router.put('/failures/{fid}/regression-plan')
+def regression_plan(fid: str, body: CaseIn, p=W, db=D):
+    ts.lock(db); f=one(db,m.FailureCase,p.id,fid)
+    if f.regression_case_id: ts.conflict('此回归用例已经发布；请在数据集页面编辑新版本')
+    if body.turns!=f.original['case']['plan'].get('turns'):
+        ts.conflict('必须保留原问题与完整前置对话；修改问题请创建其他用例')
+    for mid in (body.spec.metric_version_ids if body.spec else []): one(db,m.MetricVersion,p.id,mid)
+    f.original={**f.original,'regression_plan':body.model_dump()}
+    db.commit();return ok(info(f))
